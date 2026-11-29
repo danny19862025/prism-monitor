@@ -1315,6 +1315,233 @@
       .metric-tiles { grid-template-columns: 1fr; }
       .copy-snippet code { max-width: 190px; }
     }
+
+/* ===== More Apps by Danny (Cross-Repo Showcase) ===== */
+.dma-group + .dma-group {
+  margin-top: 40px;
+}
+.dma-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+.dma-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.dma-related-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.dma-group-sub {
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+.dma-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.dma-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.28s ease;
+}
+.dma-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+}
+.dma-card.is-related {
+  border-color: var(--accent-glow);
+  background: radial-gradient(ellipse 85% 60% at 100% 0%, var(--accent-soft), transparent 68%), var(--bg-card);
+}
+.dma-card.is-related:hover {
+  border-color: var(--accent);
+}
+.dma-card-all {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+.dma-card-all:hover {
+  border-style: solid;
+  border-color: var(--accent);
+}
+.dma-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dma-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-glow);
+  flex-shrink: 0;
+}
+.dma-icon.tone-sky {
+  background: rgba(56, 189, 248, 0.13);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+.dma-icon.tone-indigo {
+  background: rgba(129, 140, 248, 0.14);
+  color: #818cf8;
+  border-color: rgba(129, 140, 248, 0.28);
+}
+.dma-icon.tone-violet {
+  background: rgba(167, 139, 250, 0.14);
+  color: #a78bfa;
+  border-color: rgba(167, 139, 250, 0.28);
+}
+.dma-icon.tone-amber {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.28);
+}
+.dma-icon.tone-emerald {
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.dma-badge {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.dma-badge.is-related {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+}
+.dma-card-body {
+  flex: 1;
+}
+.dma-card-body h3 {
+  margin: 0 0 6px;
+  font-size: 1.14rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text);
+}
+.dma-primary-link {
+  color: inherit;
+  text-decoration: none;
+}
+.dma-primary-link:hover {
+  text-decoration: none;
+}
+.dma-primary-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.dma-card:hover .dma-primary-link {
+  color: var(--accent);
+}
+.dma-card-body p {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.56;
+  color: var(--text-muted);
+}
+.dma-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.dma-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dma-chip {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.dma-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.dma-repo-link {
+  position: relative;
+  z-index: 2;
+  color: var(--text-faint);
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: color 0.18s ease;
+}
+.dma-repo-link:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.dma-visit {
+  color: var(--accent);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dma-card:hover .dma-visit {
+  transform: translate(2px, -1px);
+}
+@media (max-width: 960px) {
+  .dma-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .dma-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+    .dma-prism-section { padding: 80px 0; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -1963,6 +2190,196 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
         </div>
       </div>
     </section>
+
+    <!-- ======================================================================
+         MORE APPS BY DANNY
+         ====================================================================== -->
+    <section id="more-apps" class="dma-prism-section" aria-labelledby="more-apps-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">More by Danny</div>
+          <h2 id="more-apps-title">Find more apps I built.</h2>
+          <p>Every project below is free, open-source, and has its own dedicated website &mdash; starting with the desktop widgets that pair best with Prism Monitor.</p>
+        </div>
+
+        <div class="dma-group">
+          <div class="dma-group-head">
+            <span class="dma-group-label"><span class="dma-related-dot" aria-hidden="true"></span>Related &middot; Desktop Companions</span>
+            <span class="dma-group-sub">Quiet, always-on-top desktop widgets that pair with Prism Monitor</span>
+          </div>
+          <div class="dma-grid">
+            <article class="dma-card is-related">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v2a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V4"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">Easy Notch</a></h3>
+                <p>Dynamic Island-style desktop notch for clock, weather, now playing, focus timer, notes, clipboard, and per-app volume mixer.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card is-related">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer">Still</a></h3>
+                <p>Quiet, deeply customizable desktop clock widget with 16 presets, zero telemetry, and no admin rights.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/still-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card is-related">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-indigo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5.5 9h1"/><path d="M5.5 13h1"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer">Sidestage</a></h3>
+                <p>Favourite apps and minimized window preview cards tucked cleanly into one edge sidebar, inspired by Stage Manager.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/sidestage" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="dma-group">
+          <div class="dma-group-head">
+            <span class="dma-group-label">More Apps &amp; Websites</span>
+            <span class="dma-group-sub">File tools, Linux utilities, and system configurations</span>
+          </div>
+          <div class="dma-grid">
+            <article class="dma-card">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-violet" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                <span class="dma-badge">Files</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">Orbit File Manager</a></h3>
+                <p>Fast, modern file manager with tabs, multiple views, instant fuzzy search, quick preview, themes, and locked folders.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-emerald" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6"/><path d="M19.8 16.5l-5.2-3"/><path d="M4.2 16.5l5.2-3"/></svg></div>
+                <span class="dma-badge">Converter</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">FileWheel</a></h3>
+                <p>Native Rust + GTK 4 radial drag-and-drop file converter and tool wheel for images, audio, video, docs, and archives.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Linux</span><span class="dma-chip">Windows</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>
+                <span class="dma-badge">Launcher</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">Spotlight</a></h3>
+                <p>Fast native Rust + GTK 4 Linux launcher for apps, files, calculations, clipboard pins, and local AI from one shortcut.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-indigo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg></div>
+                <span class="dma-badge">System</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">ArchEasy</a></h3>
+                <p>Rust + GTK 4 software browser and system manager for Arch Linux covering Pacman, AUR, Flatpak, GitHub builds, and backups.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Arch Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-violet" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+                <span class="dma-badge">Dotfiles</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/dotfiles/" target="_blank" rel="noopener noreferrer">NixOS &amp; Dotfiles</a></h3>
+                <p>Declarative NixOS Flakes, Home Manager, Hyprland &amp; GNOME desktop configs, automated backups, and k3s homelab setup.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">NixOS</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card dma-card-all">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.48A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg></div>
+                <span class="dma-badge">@danny19862025</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">All Projects on GitHub</a></h3>
+                <p>Explore every repository, release binary, and upcoming open-source experiment directly on my GitHub profile.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Open Source</span></div>
+                <div class="dma-links">
+                  <span class="dma-visit" aria-hidden="true">Explore &nearr;</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ========================================================================
@@ -1976,6 +2393,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
         <span style="color:var(--text-faint)">Free, open-source &amp; zero tracking.</span>
       </div>
       <div class="footer-links">
+        <a href="#more-apps">More Apps</a>
         <a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://github.com/danny19862025/prism-monitor/releases" target="_blank" rel="noreferrer">Releases</a>
         <a href="https://github.com/danny19862025/prism-monitor/issues" target="_blank" rel="noreferrer">Issues</a>
@@ -2123,6 +2541,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
           { selector: ".bento-card", stagger: 65 },
           { selector: ".matrix-wrap", stagger: 0 },
           { selector: ".install-shell", stagger: 0 },
+          { selector: ".dma-card", stagger: 50 },
           { selector: "footer", stagger: 0 }
         ];
 
