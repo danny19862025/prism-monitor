@@ -131,6 +131,7 @@ class SettingsWindow(QWidget):
             tabs.addTab(self.awake_tab(), 'Keep awake')
         tabs.addTab(self.appearance_tab(), 'Appearance')
         tabs.addTab(self.metrics_tab(), 'Metrics')
+        tabs.addTab(self.weather_tab(), 'Weather')
         tabs.addTab(self.behaviour_tab(), 'Behaviour')
         tabs.addTab(self.fps_tab(), 'Game FPS')
         tabs.addTab(self.sensors_tab(), 'Sensors')
@@ -149,7 +150,7 @@ class SettingsWindow(QWidget):
             self.about.set_accent(self.settings['accent'])
 
     def show_tab(self, name):
-        titles = {'awake': 'Keep awake', 'fps': 'Game FPS', 'sensors': 'Sensors', 'about': 'About'}
+        titles = {'awake': 'Keep awake', 'weather': 'Weather', 'fps': 'Game FPS', 'sensors': 'Sensors', 'about': 'About'}
         for i in range(self.tabs.count()):
             if self.tabs.tabText(i) == titles.get(name, name):
                 self.tabs.setCurrentIndex(i)
@@ -375,6 +376,64 @@ class SettingsWindow(QWidget):
         layout.addWidget(self.fan_list)
         return w
 
+    def weather_tab(self):
+        w = QWidget()
+        form = QFormLayout(w)
+        self.weather_check = QCheckBox('Show the weather')
+        self.weather_check.setChecked(self.settings['weather_enabled'])
+        self.weather_check.toggled.connect(lambda v: self.set('weather_enabled', v))
+        form.addRow(self.weather_check)
+        place_row = QWidget()
+        line = QHBoxLayout(place_row)
+        line.setContentsMargins(0, 0, 0, 0)
+        self.weather_place = QLineEdit(self.settings['weather_place'])
+        self.weather_place.setPlaceholderText('City, for example "Perth, Australia"')
+        self.weather_place.returnPressed.connect(self.find_weather_place)
+        find = QPushButton('Find')
+        find.clicked.connect(self.find_weather_place)
+        line.addWidget(self.weather_place, 1)
+        line.addWidget(find)
+        form.addRow('City', place_row)
+        units = QComboBox()
+        units.addItem('Celsius (°C, km/h)', 'c')
+        units.addItem('Fahrenheit (°F, mph)', 'f')
+        units.setCurrentIndex(max(0, units.findData(self.settings['weather_units'])))
+        units.currentIndexChanged.connect(lambda: self.set('weather_units', units.currentData()))
+        form.addRow('Units', units)
+        position = QComboBox()
+        position.addItem('At the bottom', 'bottom')
+        position.addItem('At the top', 'top')
+        position.setToolTip('Poster look: the last or first section. Card look: a bar under all the cards, '
+                            'or the first card.')
+        position.setCurrentIndex(max(0, position.findData(self.settings['weather_position'])))
+        position.currentIndexChanged.connect(lambda: self.set('weather_position', position.currentData()))
+        form.addRow('Position', position)
+        self.weather_status_label = QLabel(self.settings['weather_label'] or '')
+        self.weather_status_label.setWordWrap(True)
+        form.addRow('Status', self.weather_status_label)
+        note = QLabel('Weather comes from Open-Meteo (open-meteo.com): free, with no account or key. Only the city '
+                      'you type is sent, to find it, and then its map position, to get the forecast. It updates every '
+                      '20 minutes while the weather is shown. Hover the weather on the widget for humidity, wind and '
+                      'the time of the last update.')
+        note.setWordWrap(True)
+        note.setStyleSheet('color: palette(mid)')
+        form.addRow(note)
+        return w
+
+    def find_weather_place(self):
+        text = self.weather_place.text().strip()
+        s = self.settings
+        s['weather_lat'] = s['weather_lon'] = None   # look the place up again
+        s['weather_label'] = ''
+        s['weather_place'] = text
+        if text and not s['weather_enabled']:
+            self.weather_check.setChecked(True)      # emits weather_enabled, which starts the lookup
+        else:
+            self.changed.emit('weather_place')
+
+    def weather_status(self, text):
+        self.weather_status_label.setText(text)
+
     def update_visible(self):
         visible = [m.key for m in METRICS if self.metric_boxes[m.key].isChecked()]
         self.set('visible', visible)
@@ -430,6 +489,9 @@ class SettingsWindow(QWidget):
             check.blockSignals(True)
             check.setChecked(key in self.settings['visible'])
             check.blockSignals(False)
+        self.weather_check.blockSignals(True)
+        self.weather_check.setChecked(self.settings['weather_enabled'])
+        self.weather_check.blockSignals(False)
         self.hero_combo.blockSignals(True)
         self.hero_combo.setCurrentIndex(self.hero_combo.findData(self.settings['poster_hero']))
         self.hero_combo.blockSignals(False)

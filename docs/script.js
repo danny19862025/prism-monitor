@@ -425,7 +425,7 @@
         }
       }
     } catch {
-      // Offline or GitHub API rate-limited: fallback v1.1.0 values remain intact.
+      // Offline or GitHub API rate-limited: the release values written in index.html stay.
     }
   }
 

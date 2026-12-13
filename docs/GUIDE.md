@@ -138,6 +138,12 @@ To update the widgets after changing `widgets/`, run `./Install-Linux.sh` again.
 
 A reading that is missing shows as *n/a*. One that has not updated for 2.5 polling intervals (at least 3 s) shows as *stale*. Neither is ever drawn as zero, and history graphs show a gap instead. Hover any value to see its source or why it is unavailable. A fan reporting 0 rpm is a real reading (stopped or unconnected header), so zero is shown for those. Unconnected headers are hidden by default; pick fans under **Settings → Metrics**.
 
+## Weather
+
+Weather is optional and off by default. Turn it on with **Show weather** in the right-click menu, or in **Settings → Weather**, then type your city and press **Find** (add the country or state after a comma when the name is ambiguous, like `Perth, Australia`). It shows the current temperature and conditions, today's high and low, and the "feels like" temperature; hover it for humidity, wind and the time of the last update. **Position** puts it at the bottom (default) or the top: in the Poster look it is the last or first section, and in the Card look a bar under all the cards or the first card. Units are °C with km/h, or °F with mph.
+
+The forecast comes from [Open-Meteo](https://open-meteo.com/), which is free and needs no account or key. Only the city you type is sent, to find it, and after that its map position, to get the forecast. It refreshes every 20 minutes while weather is shown, retries after 3 minutes when a request fails, and keeps showing the last result for up to 3 hours. Nothing is requested while weather is off.
+
 ## Game FPS
 
 PresentMon reads the present events Windows already records through Event Tracing for Windows (ETW). Each event carries the presenting process ID and the time since that process's previous present. The widget averages the last second of `MsBetweenPresents` for the chosen process: FPS = 1000 / mean frame time. When a process has several swap chains, it uses the busiest one. The widget's own drawing and the monitor's refresh rate play no part.

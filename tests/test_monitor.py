@@ -756,5 +756,170 @@ class BatteryTests(QtTestCase):
             self.assertEqual(w.value_text('battery', now)[0], 'none')
 
 
+class WeatherTests(QtTestCase):
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    FORECAST = {'current': {'temperature_2m': 22.4, 'apparent_temperature': 21.2, 'relative_humidity_2m': 70,
+                            'weather_code': 2, 'wind_speed_10m': 19.6, 'is_day': 0},
+                'daily': {'temperature_2m_max': [25.1], 'temperature_2m_min': [17.6]}}
+
+    def test_geocode_prefers_the_region_after_the_comma(self):
+        from prism_monitor.weather import parse_geocode
+        data = {'results': [
+            {'name': 'Perth', 'admin1': 'Western Australia', 'country': 'Australia', 'latitude': -31.95, 'longitude': 115.86},
+            {'name': 'Perth', 'admin1': 'Scotland', 'country': 'United Kingdom', 'latitude': 56.39, 'longitude': -3.43}]}
+        self.assertEqual(parse_geocode(data, 'Perth')[0], 'Perth, Western Australia, Australia')
+        self.assertEqual(parse_geocode(data, 'Perth, Scotland')[1:], (56.39, -3.43))
+        self.assertIsNone(parse_geocode({'generationtime_ms': 0.4}, 'Nowhere'))
+        self.assertEqual(parse_geocode({'results': [{'name': 'Singapore', 'country': 'Singapore', 'latitude': 1.29,
+                                                     'longitude': 103.85}]}, 'Singapore')[0], 'Singapore')
+
+    def test_forecast_parsing_icons_and_urls(self):
+        from prism_monitor.weather import forecast_url, is_current, parse_forecast
+        w = parse_forecast(self.FORECAST, 'Perth', 'c', now=1000.0)
+        self.assertEqual((w.degrees(w.temp), w.description, w.icon), ('22°', 'Partly cloudy', 'night-partly'))
+        self.assertEqual((w.high, w.low, w.wind_unit), (25.1, 17.6, 'km/h'))
+        self.assertIsNone(parse_forecast({'current': {}}, 'Perth', 'c'))
+        self.assertIn('temperature_unit=fahrenheit', forecast_url(1, 2, 'f'))
+        self.assertNotIn('fahrenheit', forecast_url(1, 2, 'c'))
+        self.assertTrue(is_current(w, now=1000.0 + 3600))
+        self.assertFalse(is_current(w, now=1000.0 + 4 * 3600))
+
+    def test_settings_validation(self):
+        data = validate({'weather_lat': 'x', 'weather_lon': 10, 'weather_units': 'k', 'weather_position': 'side'})
+        self.assertEqual((data['weather_lat'], data['weather_lon']), (None, None))
+        self.assertEqual((data['weather_units'], data['weather_position']), ('c', 'bottom'))
+        self.assertFalse(data['weather_enabled'])
+        self.assertEqual(validate({'weather_lat': -31.9, 'weather_lon': 115.8})['weather_lat'], -31.9)
+
+    def test_card_look_top_card_and_bottom_bar(self):
+        import time
+        from prism_monitor.weather import parse_forecast
+        from prism_monitor.widget import MonitorWidget
+        with tempfile.TemporaryDirectory() as d:
+            settings = Settings(Path(d) / 's.json')
+            settings['style'], settings['visible'] = 'card', ['cpu_util', 'gpu_util']
+            w = MonitorWidget(settings)
+            plain = w.size()
+            settings['weather_enabled'] = True
+            w.set_weather(None, 'Looking up Perth…')
+            self.assertEqual(w.cards[-1]['group'], 'weather')
+            w.grab()
+            self.assertIn('Looking up Perth', next(t for r, t in w.hits if r == w.cards[-1]['rect']))
+            w.set_weather(parse_forecast(self.FORECAST, 'Perth', 'c', now=time.time()))
+            bar = w.cards[-1]['rect']
+            self.assertEqual(w.width(), plain.width())            # the bar adds height only
+            self.assertGreater(w.height(), plain.height())
+            self.assertAlmostEqual(bar.width(), w.width() - 2 * 10 * settings['scale'], delta=1)
+            self.assertGreaterEqual(bar.top(), max(c['rect'].bottom() for c in w.cards[:-1]))
+            w.grab()
+            settings['weather_position'] = 'top'
+            w.signature = None
+            w.relayout()
+            self.assertEqual(w.cards[0]['group'], 'weather')
+            self.assertGreater(w.width(), plain.width())          # an extra card in the strip
+            for icon in (0, 3, 45, 61, 71, 95):                   # every icon draws without error
+                data = dict(self.FORECAST, current=dict(self.FORECAST['current'], weather_code=icon, is_day=1))
+                w.set_weather(parse_forecast(data, 'Perth', 'c'))
+                w.grab()
+
+    def test_poster_section_position_and_tooltip(self):
+        import time
+        from prism_monitor.weather import parse_forecast
+        from prism_monitor.widget import MonitorWidget
+        with tempfile.TemporaryDirectory() as d:
+            settings = Settings(Path(d) / 's.json')
+            settings['style'], settings['weather_enabled'] = 'poster', True
+            w = MonitorWidget(settings)
+            w.update_snapshot(Snapshot(readings={'cpu_util': Reading(10, time.monotonic(), 'pdh')}, fans={'f': ('CPU fan', Reading(900, time.monotonic(), 'lhm'))}))
+            self.assertEqual(w.poster.groups[-1].rows[0].value, 'SET YOUR CITY')
+            w.set_weather(parse_forecast(self.FORECAST, 'Perth', 'c', now=time.time()))
+            group = w.poster.groups[-1]
+            self.assertEqual(group.caption, 'WEATHER')
+            self.assertEqual([r.label for r in group.rows], ['PERTH', 'HIGH / LOW', 'FEELS LIKE'])
+            self.assertEqual(group.rows[0].value, '22° PARTLY CLOUDY')
+            w.grab()
+            self.assertTrue(any('Humidity 70%' in t for _, t in w.hits))
+            settings['weather_position'] = 'top'
+            w.relayout()
+            self.assertEqual(w.poster.groups[0].caption, 'WEATHER')
+            settings['weather_enabled'] = False
+            w.relayout()
+            self.assertNotIn('WEATHER', [g.caption for g in w.poster.groups])
+
+
+class PosterDiskTests(QtTestCase):
+    def test_disk_section_after_system_with_gauge_and_levels(self):
+        import time
+        from prism_monitor.widget import MonitorWidget
+        with tempfile.TemporaryDirectory() as d:
+            settings = Settings(Path(d) / 's.json')
+            settings['style'] = 'poster'
+            settings['visible'] = ['cpu_util', 'ram_used', 'disk_active', 'disk_read', 'disk_write', 'battery']
+            w = MonitorWidget(settings)
+            now = time.monotonic()
+            w.update_snapshot(Snapshot(readings={
+                'cpu_util': Reading(10, now, 'pdh'), 'ram_used': Reading(8 * 2**30, now, 'windows', 32 * 2**30),
+                'disk_active': Reading(91, now, 'pdh'), 'disk_read': Reading(52.4 * 2**20, now, 'pdh'),
+                'disk_write': Reading(300, now, 'pdh')},
+                batteries={'pad': ('DualSense', Reading(60, now, 'usb', 0.0), '')}))
+            captions = [g.caption for g in w.poster.groups]
+            self.assertEqual(captions, ['SYSTEM', 'DISK', 'BATTERIES'])
+            disk = w.poster.groups[1]
+            self.assertEqual([(r.label, r.value) for r in disk.rows],
+                             [('ACTIVE', '91%'), ('READ', '52.4 MB/S'), ('WRITE', '300 B/S')])
+            self.assertAlmostEqual(disk.rows[0].level, 0.91)
+            self.assertIsNotNone(disk.rows[0].color)      # 91% is past the amber threshold
+            w.grab()
+            self.assertTrue(any(t.startswith('Active: 91%') for _, t in w.hits))
+            settings['visible'] = ['cpu_util']
+            w.update_snapshot(w.snapshot)
+            self.assertNotIn('DISK', [g.caption for g in w.poster.groups])
+
+
+class KeepAwakeScreenTests(QtTestCase):
+    def test_screen_stays_on_by_default_and_a_choice_is_kept(self):
+        self.assertTrue(validate({})['awake_display'])
+        self.assertTrue(validate({'awake_display': False})['awake_display'])      # old default: switched on once
+        kept = validate({'awake_display': False, 'awake_display_chosen': True})
+        self.assertFalse(kept['awake_display'])
+        with tempfile.TemporaryDirectory() as d:
+            from prism_monitor.awake import KeepAwake
+            settings = Settings(Path(d) / 's.json')
+            awake = KeepAwake(settings, power=FakePower())
+            awake.set_display(False)
+            self.assertFalse(validate(settings.data)['awake_display'])
+            awake.shutdown()
+
+    def test_poster_shows_a_clickable_awake_row(self):
+        from prism_monitor.widget import MonitorWidget
+        with tempfile.TemporaryDirectory() as d:
+            settings = Settings(Path(d) / 's.json')
+            settings['style'] = 'poster'
+            w = MonitorWidget(settings)
+            w.update_snapshot(Snapshot())
+            self.assertNotIn('KEEP AWAKE', [g.caption for g in w.poster.groups])
+            w.set_awake(True, '0:42:10 left', 'Keeping awake: for a while — 0:42:10 left')
+            group = w.poster.groups[0]
+            self.assertEqual((group.caption, group.rows[0].value), ('KEEP AWAKE', '0:42:10 LEFT'))
+            w.grab()
+            self.assertIsNotNone(w.pill_rect)
+            tip = next(t for r, t in w.hits if r == w.pill_rect)
+            self.assertIn('0:42:10 left', tip)
+            from PySide6.QtCore import QPointF, QEvent, Qt
+            from PySide6.QtGui import QMouseEvent
+            fired = []
+            w.awake_requested.connect(fired.append)
+            centre = w.pill_rect.center()
+            w.mousePressEvent(QMouseEvent(QEvent.MouseButtonPress, centre, w.mapToGlobal(centre), Qt.LeftButton,
+                                          Qt.LeftButton, Qt.NoModifier))
+            self.assertEqual(len(fired), 1)
+            w.set_awake(False, 'Off', '')
+            self.assertNotIn('KEEP AWAKE', [g.caption for g in w.poster.groups])
+
+
 if __name__ == '__main__':
     unittest.main()

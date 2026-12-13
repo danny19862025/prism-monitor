@@ -2,12 +2,18 @@
 
 # Prism Monitor
 
-A quiet desktop widget for **Windows 10/11** and **Linux** that shows **game FPS**, **CPU and GPU temperature and load**, **memory**, **fan speeds** and **controller, keyboard and headset batteries**. It sits on your desktop or over your game, with a tray icon for its options. It only reads sensors and never changes fan speeds or clocks.
+A quiet desktop widget for **Windows 10/11** and **Linux** that shows **game FPS**, **CPU and GPU temperature and load**, **memory**, **disk activity**, **fan speeds**, **controller, keyboard and headset batteries** and, if you like, **the local weather**. It sits on your desktop or over your game, with a tray icon for its options. It only reads sensors and never changes fan speeds or clocks.
 
 <p align="center">
   <img src="docs/poster.png" alt="Prism Monitor in the Poster look: CPU temperature as the big number, then system, fans and batteries" width="340">
   <img src="docs/poster-gaming.png" alt="Prism Monitor while gaming: FPS as the big number" width="340">
 </p>
+
+## New in 1.2.0
+
+- **Weather:** the current temperature and conditions, today's high and low, and the feels-like temperature for your city, at the top or bottom of the widget, in °C or °F. It is off until you turn it on (**Show weather** in the right-click menu, then type your city in **Settings → Weather**).
+- **Disk activity:** a Disk section with how busy the drive is and its read and write speed. Turn it on with **Show disk activity**.
+- **Keep awake keeps the screen on:** before, the PC stayed awake but the screen could still turn off, which looked like Keep awake had stopped. The screen now stays on too, unless you chose otherwise, and the Poster look shows a **KEEP AWAKE** row you can click while it is on.
 
 ## Download and install
 
@@ -72,9 +78,10 @@ git pull
 - **Widget position:** *On top of windows* (see it over games), *Normal*, or *Behind windows* (on the desktop like a clock, under every window).
 - **Looks:** *Poster* (no panel, bold Barlow lettering, a big faded number) or *Card* (a dark panel with history graphs). In Poster you can choose the size, a background panel and its opacity, the font, the text colour and the number colour.
 - **Big number:** CPU or GPU temperature, replaced by FPS while you play.
-- **Sections:** turn FPS, CPU / GPU / memory, fans and batteries on or off from the menu.
+- **Sections:** turn FPS, CPU / GPU / memory, disk activity, fans, batteries and weather on or off from the menu.
 - **Themes:** Dark, Midnight, Light, or System (follows Windows light/dark mode).
-- **Keep awake:** keep the PC awake for a while, until a download, render or app finishes, then optionally sleep or shut down. Like `caffeinate` on a Mac.
+- **Keep awake:** keep the PC and its screen awake for a while, or until a download, render or app finishes, then optionally sleep or shut down. Like `caffeinate` on a Mac.
+- **Weather:** pick your city in **Settings → Weather**, put it at the top or bottom, and choose °C or °F. Hover it for humidity, wind and when it last updated.
 - **Click-through** lets clicks pass to the game underneath. Turn it off from the tray icon.
 
 ## What it reads
@@ -87,8 +94,10 @@ git pull
 | **Fans** | Motherboard fans through the sensor helper | Kernel hwmon fan inputs (needs a Super I/O driver such as `nct6775` or `it87`) |
 | **Game FPS** | Bundled Intel PresentMon: DirectX, Vulkan and OpenGL games | A small Vulkan layer: Vulkan games, including Proton/DXVK |
 | **Batteries** | PlayStation and Xbox controllers, Bluetooth keyboards, mice and headsets, laptop battery | UPower (controllers, BlueZ devices, Logitech, laptop battery) |
+| **Disk** | Windows performance counters: active time, read and write speed | `/proc/diskstats`: active time, read and write speed |
+| **Weather** (optional) | [Open-Meteo](https://open-meteo.com/), free with no account or key | The same |
 
-Everything stays on your PC. Prism Monitor sends nothing anywhere, except one request to GitHub when you click **Check for updates**.
+Your sensor readings stay on your PC. Prism Monitor only goes online in two cases. It sends one request to GitHub when you click **Check for updates**. If you turn weather on, it sends the city you type to Open-Meteo to find it, then that place's map position every 20 minutes to get the forecast. With weather off, nothing is requested.
 
 The [guide](docs/GUIDE.md) covers every setting, the sensor helper, FPS details and troubleshooting.
 

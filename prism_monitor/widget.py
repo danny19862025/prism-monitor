@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QToolTip, QWidget
 from . import poster as P
 from .model import BY_KEY, GROUPS, METRICS, format_value, is_fresh
 from .settings import resolve_theme
+from .weather import is_current
 
 THEMES = {
     'dark': {'bg': QColor(16, 18, 26), 'card': QColor(255, 255, 255, 10), 'border': QColor(255, 255, 255, 22),
@@ -105,6 +106,8 @@ class MonitorWidget(QWidget):
         self.awake = (False, 'Off', '')     # active, headline, tooltip
         self.poster = None                  # P.Content while the Poster look is on
         self.poster_floor = None            # Poster size never shrinks until the rows change
+        self.weather = None                 # weather.Weather, set by the app
+        self.weather_note = ''              # why there is no weather yet (Settings → Weather status)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setMouseTracking(True)
@@ -146,6 +149,8 @@ class MonitorWidget(QWidget):
         state = (bool(active), headline, tooltip)
         if state != self.awake:
             self.awake = state
+            if self.is_poster():
+                self.relayout()   # the Poster shows an AWAKE row while keep awake is on
             self.update()
 
     def mousePressEvent(self, event):
@@ -216,6 +221,30 @@ class MonitorWidget(QWidget):
         self.relayout()
         self.update()
 
+    def set_weather(self, weather, note=''):
+        self.weather, self.weather_note = weather, note
+        self.signature = None
+        self.relayout()
+        self.update()
+
+    def weather_shown(self):
+        return self.settings['weather_enabled']
+
+    def current_weather(self):
+        return self.weather if is_current(self.weather) else None
+
+    def weather_tip(self):
+        w = self.current_weather()
+        if w is None:
+            return 'Weather: ' + (self.weather_note or 'waiting for the first update.') + \
+                '\nChoose the city in Settings → Weather.'
+        updated = datetime.fromtimestamp(w.fetched).strftime('%H:%M')
+        unit = 'F' if w.units == 'f' else 'C'
+        return (f"{self.settings['weather_label'] or w.place}\n{w.description}, {w.temp:.0f} °{unit} "
+                f"(feels like {w.feels:.0f} °{unit})\nToday: high {w.high:.0f}°, low {w.low:.0f}°\n"
+                f'Humidity {w.humidity:.0f}% · wind {w.wind:.0f} {w.wind_unit}\n'
+                f'Updated {updated} from Open-Meteo, every 20 minutes.')
+
     def reset_history(self):
         self.history.clear()
         self.update()
@@ -265,9 +294,12 @@ class MonitorWidget(QWidget):
             return
         self.poster = None
         specs = self.card_specs()
+        weather = self.settings['weather_position'] if self.weather_shown() else None
+        if weather == 'top':
+            specs.insert(0, ('weather', 'Weather', [], []))
         signature = ('card', tuple((g, tuple(p), tuple(sec)) for g, _, p, sec in specs),
                      self.settings['orientation'], self.settings['scale'], self.settings['font_size'],
-                     self.settings['graphs'], self.settings['history'], self.settings['header'])
+                     self.settings['graphs'], self.settings['history'], self.settings['header'], weather)
         if signature == self.signature:
             return
         self.signature = signature
@@ -279,6 +311,7 @@ class MonitorWidget(QWidget):
         title_h = px * 1.45
         hero_h = px * 2.25 + px * 1.1 + ((22 * s + 4 * s) if self.settings['graphs'] else 0)
         row_h = px * 1.4
+        weather_h = pad * 1.4 + title_h + px * 2.7 + row_h
         self.cards = []
         horizontal = self.settings['orientation'] == 'horizontal'
         header_h = px * 2.0 if self.settings['header'] else 0
@@ -291,6 +324,8 @@ class MonitorWidget(QWidget):
             h = pad * 1.4 + title_h + (hero_h if primary else 0) + rows * row_h + extra
             if group == 'clock':
                 h = pad * 1.4 + title_h + px * 2.6
+            if group == 'weather':
+                h = weather_h
             self.cards.append({'group': group, 'title': title, 'primary': primary, 'secondary': secondary,
                                'rect': QRectF(x, y, card_w, h)})
             if horizontal:
@@ -306,6 +341,14 @@ class MonitorWidget(QWidget):
             width, height = card_w + 2 * pad, y - gap + pad
         if not self.cards:
             width, height = max(card_w + 2 * pad, 260 * s), top + 44 * s
+        if weather == 'bottom':   # one bar under all the cards, as wide as the widget
+            if self.cards:
+                height += gap
+            else:
+                height = top + pad   # weather only: the bar starts right under the header
+            self.cards.append({'group': 'weather', 'title': 'Weather', 'primary': [], 'secondary': [],
+                               'rect': QRectF(pad, height - pad, width - 2 * pad, weather_h)})
+            height += weather_h
         self.header_rect = QRectF(pad, pad, width - 2 * pad, header_h) if header_h else None
         self.setFixedSize(round(width), round(height))
 
@@ -343,7 +386,7 @@ class MonitorWidget(QWidget):
 
     def poster_content(self, now):
         """The Poster's hero number and rows, kept to the Linux app's sections:
-        System (CPU, GPU, memory), Fans and Batteries."""
+        System (CPU, GPU, memory), Disk, Fans and Batteries."""
         P.load_fonts()
         visible = set(self.settings['visible'])
         info = self.snapshot.info if self.snapshot else {}
@@ -362,6 +405,8 @@ class MonitorWidget(QWidget):
             return ' · '.join(parts), P.temp_color(item.value if item else None)
 
         c = P.Content(framed=self.settings['poster_opacity'] > 0, family=self.settings['poster_font'])
+        if self.awake[0]:   # first section, so it is easy to see that the PC is being kept awake
+            c.groups.append(P.Group('KEEP AWAKE', [P.Row('AWAKE', self.awake[1].upper(), key='awake')]))
         fps_text, _ = fresh('fps')
         hero_chip = None
         if fps_text:
@@ -399,6 +444,17 @@ class MonitorWidget(QWidget):
                                 key='swap_used'))
         if system:
             c.groups.append(P.Group('SYSTEM', system))
+        disk = []
+        text, item = fresh('disk_active')
+        if text:
+            tone = {'warn': P.WARN, 'hot': P.BAD}.get(level('disk_active', item))
+            disk.append(P.Row('ACTIVE', text, self.poster_tone(tone), item.value / 100, key='disk_active'))
+        for key, label in (('disk_read', 'READ'), ('disk_write', 'WRITE')):
+            text, _ = fresh(key)
+            if text:
+                disk.append(P.Row(label, text.upper(), key=key))
+        if disk:
+            c.groups.append(P.Group('DISK', disk))
         fans = []
         for fid, label in self.visible_fans():
             text, _ = fresh('fan:' + fid)
@@ -416,7 +472,22 @@ class MonitorWidget(QWidget):
                                        None if percent is None else percent / 100, key='bat:' + bid))
         if batteries:
             c.groups.append(P.Group('BATTERIES', batteries))
+        if self.weather_shown():
+            group = P.Group('WEATHER', self.poster_weather_rows())
+            if self.settings['weather_position'] == 'top':
+                c.groups.insert(0, group)
+            else:
+                c.groups.append(group)
         return c
+
+    def poster_weather_rows(self):
+        w = self.current_weather()
+        if w is None:
+            waiting = 'LOADING…' if self.settings['weather_place'] else 'SET YOUR CITY'
+            return [P.Row('WEATHER', waiting, key='weather')]
+        return [P.Row(w.place.upper(), f'{w.degrees(w.temp)} {w.description.upper()}', key='weather'),
+                P.Row('HIGH / LOW', f'{w.degrees(w.high)} / {w.degrees(w.low)}', key='weather'),
+                P.Row('FEELS LIKE', w.degrees(w.feels), key='weather')]
 
     def paint_poster(self, p):
         # Fully transparent pixels do not take clicks on Windows, so a 1/255 fill keeps
@@ -438,9 +509,18 @@ class MonitorWidget(QWidget):
         _, hits = P.paint(p, self.poster, self.poster_scale(), ink, self.size())
         now = time.monotonic()
         self.hits = []
+        self.pill_rect = None
         snap = self.snapshot
         for rect, key in hits:
             if not key or key == 'clock':
+                continue
+            if key == 'awake':   # click it for the keep-awake menu, like the Card look's button
+                self.pill_rect = rect
+                self.hits.append((rect, (self.awake[2] or 'Keep awake is on.')
+                                  + '\nClick to change or turn off keep awake.'))
+                continue
+            if key == 'weather':
+                self.hits.append((rect, self.weather_tip()))
                 continue
             text, fresh, item = self.value_text(key, now)
             label = BY_KEY[key].label if key in BY_KEY else key
@@ -644,6 +724,9 @@ class MonitorWidget(QWidget):
         p.setPen(Qt.NoPen)
         p.setBrush(theme['card'])
         p.drawRoundedRect(rect, 10 * s, 10 * s)
+        if card['group'] == 'weather':
+            self.paint_weather_card(p, rect, theme, accent, s, px)
+            return
         pad = 10 * s
         inner = rect.adjusted(pad, pad * 0.8, -pad, -pad * 0.6)
         title_font = self.mkfont(px * 0.82, QFont.DemiBold)
@@ -731,6 +814,163 @@ class MonitorWidget(QWidget):
             r = QRectF(inner.left(), cy, inner.width(), px * 1.3)
             p.drawText(r, Qt.AlignLeft | Qt.AlignVCenter, QFontMetricsF(p.font()).elidedText(line, Qt.ElideMiddle, r.width()))
             self.hits.append((r, 'FPS source process. Choose a specific game in Settings → Game FPS.'))
+
+    def paint_weather_card(self, p, rect, theme, accent, s, px):
+        pad = 10 * s
+        inner = rect.adjusted(pad, pad * 0.8, -pad, -pad * 0.6)
+        title_font = self.mkfont(px * 0.82, QFont.DemiBold)
+        title_font.setLetterSpacing(QFont.PercentageSpacing, 108)
+        dot = px * 0.38
+        p.setPen(Qt.NoPen)
+        p.setBrush(accent)
+        p.drawEllipse(QRectF(inner.left(), inner.top() + px * 0.65 - dot / 2, dot, dot))
+        p.setFont(title_font)
+        p.setPen(accent)
+        p.drawText(QRectF(inner.left() + dot + 5 * s, inner.top(), inner.width(), px * 1.3),
+                   Qt.AlignLeft | Qt.AlignVCenter, 'WEATHER')
+        w = self.current_weather()
+        self.hits.append((rect, self.weather_tip()))
+        if w is not None:
+            p.setFont(self.mkfont(px * 0.78))
+            p.setPen(theme['dim'])
+            title_w = QFontMetricsF(title_font).horizontalAdvance('WEATHER') + dot + 13 * s
+            place = QRectF(inner.left() + title_w, inner.top(), inner.width() - title_w, px * 1.3)
+            p.drawText(place, Qt.AlignRight | Qt.AlignVCenter,
+                       QFontMetricsF(p.font()).elidedText(w.place, Qt.ElideRight, place.width()))
+        y = inner.top() + px * 1.45
+        if w is None:
+            p.setFont(self.mkfont(px * 0.9))
+            p.setPen(theme['na'])
+            text = self.weather_note or 'Waiting for the first update…'
+            if not self.settings['weather_place']:
+                text = 'Set your city in Settings → Weather'
+            p.drawText(QRectF(inner.left(), y, inner.width(), inner.bottom() - y), Qt.AlignLeft | Qt.AlignVCenter
+                       | Qt.TextWordWrap, text)
+            return
+        icon = QRectF(inner.left(), y + px * 0.15, px * 2.4, px * 2.4)
+        self.paint_weather_icon(p, icon, w.icon, theme, accent, s)
+        temp_font = self.mkfont(px * 2.1, QFont.DemiBold)
+        temp_text = w.degrees(w.temp)
+        x = icon.right() + 8 * s
+        temp_w = QFontMetricsF(temp_font).horizontalAdvance(temp_text)
+        p.setFont(temp_font)
+        p.setPen(theme['text'])
+        p.drawText(QRectF(x, y, temp_w + 2 * s, px * 2.7), Qt.AlignLeft | Qt.AlignVCenter, temp_text)
+        x += temp_w + 8 * s
+        side = QRectF(x, y + px * 0.2, inner.right() - x, px * 2.3)
+        upper, lower = QRectF(side.left(), side.top(), side.width(), side.height() / 2), \
+            QRectF(side.left(), side.center().y(), side.width(), side.height() / 2)
+        strong, small = self.mkfont(px * 0.9, QFont.DemiBold), self.mkfont(px * 0.82)
+        hi_lo = f'H {w.degrees(w.high)} · L {w.degrees(w.low)}'
+        # Wide card: description over high/low beside the temperature. Narrow (vertical stand):
+        # high over low there, and the description moves to the line below instead of being cut.
+        wide = (QFontMetricsF(strong).horizontalAdvance(w.description) <= side.width()
+                and QFontMetricsF(small).horizontalAdvance(hi_lo) <= side.width())
+        top_text, bottom_text = (w.description, hi_lo) if wide else (f'H {w.degrees(w.high)}', f'L {w.degrees(w.low)}')
+        if side.width() > px * 1.5:
+            p.setFont(strong)
+            p.drawText(upper, Qt.AlignLeft | Qt.AlignVCenter,
+                       QFontMetricsF(strong).elidedText(top_text, Qt.ElideRight, side.width()))
+            p.setFont(small)
+            p.setPen(theme['dim'])
+            p.drawText(lower, Qt.AlignLeft | Qt.AlignVCenter,
+                       QFontMetricsF(small).elidedText(bottom_text, Qt.ElideRight, side.width()))
+        detail = QRectF(inner.left(), y + px * 2.7, inner.width(), px * 1.4)
+        p.setFont(self.mkfont(px * 0.82))
+        p.setPen(theme['dim'])
+        text = (f'Feels {w.degrees(w.feels)} · {w.humidity:.0f}% · {w.wind:.0f} {w.wind_unit}' if wide
+                else f'{w.description} · feels {w.degrees(w.feels)}')
+        p.drawText(detail, Qt.AlignLeft | Qt.AlignVCenter,
+                   QFontMetricsF(p.font()).elidedText(text, Qt.ElideRight, detail.width()))
+
+    def paint_weather_icon(self, p, box, icon, theme, accent, s):
+        """Sun, moon, cloud, rain, snow, storm or fog, drawn to match the theme (no emoji font needed)."""
+        p.save()
+        sun_color = QColor('#ffc94d')
+        cloud_color = QColor(theme['text'])
+        cloud_color.setAlphaF(0.92)
+        u = box.width()
+        line = max(1.2, 1.6 * s)
+
+        def sun(c, r):
+            p.setPen(QPen(sun_color, line, Qt.SolidLine, Qt.RoundCap))
+            for i in range(8):
+                angle = i * 45
+                path = QPainterPath()
+                path.moveTo(c + QPointF(r * 1.45, 0))
+                path.lineTo(c + QPointF(r * 1.9, 0))
+                p.save()
+                p.translate(c)
+                p.rotate(angle)
+                p.translate(-c)
+                p.drawPath(path)
+                p.restore()
+            p.setPen(Qt.NoPen)
+            p.setBrush(sun_color)
+            p.drawEllipse(c, r, r)
+
+        def moon(c, r):
+            disc = QPainterPath()
+            disc.addEllipse(c, r, r)
+            bite = QPainterPath()
+            bite.addEllipse(c + QPointF(r * 0.55, -r * 0.4), r * 0.85, r * 0.85)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor('#e8ecff'))
+            p.drawPath(disc.subtracted(bite))
+
+        def cloud(rect):
+            path = QPainterPath()
+            w, h = rect.width(), rect.height()
+            path.addRoundedRect(QRectF(rect.left(), rect.top() + h * 0.45, w, h * 0.55), h * 0.27, h * 0.27)
+            path.addEllipse(QRectF(rect.left() + w * 0.14, rect.top() + h * 0.2, w * 0.42, h * 0.62))
+            path.addEllipse(QRectF(rect.left() + w * 0.38, rect.top(), w * 0.5, h * 0.75))
+            p.setPen(Qt.NoPen)
+            p.setBrush(cloud_color)
+            p.drawPath(path.simplified())
+
+        centre = box.center()
+        if icon == 'clear':
+            sun(centre, u * 0.2)
+        elif icon == 'night':
+            moon(centre, u * 0.3)
+        elif icon in ('partly', 'night-partly'):
+            corner = QPointF(box.left() + u * 0.36, box.top() + u * 0.34)
+            if icon == 'partly':
+                sun(corner, u * 0.15)
+            else:
+                moon(corner, u * 0.22)
+            cloud(QRectF(box.left() + u * 0.2, box.top() + u * 0.38, u * 0.78, u * 0.48))
+        elif icon == 'fog':
+            p.setPen(QPen(cloud_color, line * 1.3, Qt.SolidLine, Qt.RoundCap))
+            for i, (a, b) in enumerate(((0.12, 0.88), (0.22, 0.8), (0.12, 0.7))):
+                yy = box.top() + u * (0.34 + i * 0.16)
+                p.drawLine(QPointF(box.left() + u * a, yy), QPointF(box.left() + u * b, yy))
+        else:
+            cloud(QRectF(box.left() + u * 0.06, box.top() + u * 0.12, u * 0.88, u * 0.52))
+            below = box.top() + u * 0.72
+            if icon == 'rain':
+                p.setPen(QPen(accent, line, Qt.SolidLine, Qt.RoundCap))
+                for i in range(3):
+                    x0 = box.left() + u * (0.3 + i * 0.2)
+                    p.drawLine(QPointF(x0, below), QPointF(x0 - u * 0.07, below + u * 0.18))
+            elif icon == 'snow':
+                p.setPen(Qt.NoPen)
+                p.setBrush(cloud_color)
+                for i in range(3):
+                    p.drawEllipse(QPointF(box.left() + u * (0.3 + i * 0.2), below + u * (0.06 + 0.06 * (i % 2))),
+                                  u * 0.045, u * 0.045)
+            elif icon == 'storm':
+                bolt = QPainterPath(QPointF(box.left() + u * 0.56, below - u * 0.06))
+                bolt.lineTo(box.left() + u * 0.42, below + u * 0.13)
+                bolt.lineTo(box.left() + u * 0.52, below + u * 0.13)
+                bolt.lineTo(box.left() + u * 0.44, below + u * 0.28)
+                bolt.lineTo(box.left() + u * 0.64, below + u * 0.06)
+                bolt.lineTo(box.left() + u * 0.54, below + u * 0.06)
+                bolt.closeSubpath()
+                p.setPen(Qt.NoPen)
+                p.setBrush(sun_color)
+                p.drawPath(bolt)
+        p.restore()
 
     def paint_battery(self, p, rect, item, color, theme, s):
         """A small battery: outline, fill to the charge level, and a bolt while charging."""

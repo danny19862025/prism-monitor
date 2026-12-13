@@ -16,7 +16,9 @@ from . import autostart, publish
 from . import poster as P
 from .awake import AFTER, KeepAwake
 from .awake_ui import AwakeMenu, CountdownDialog
+from . import __version__
 from .batteries import BatteryMonitor, scan as scan_batteries
+from .weather import WeatherService
 from .collector import Collector
 from .fps import FrameTracker, LinuxFrameReceiver, LocalPresentMon
 from .host import HostClient, vendor_dir
@@ -50,7 +52,7 @@ def make_icon(accent, awake=False):
 
 # Menu sections and the metrics each one switches, as in the Linux app's menu.
 SECTIONS = {'fps': ('fps', 'frametime'), 'system': ('cpu_temp', 'cpu_util', 'gpu_temp', 'gpu_util', 'ram_used', 'swap_used'),
-            'fans': ('fans',), 'battery': ('battery',)}
+            'disk': ('disk_active', 'disk_read', 'disk_write'), 'fans': ('fans',), 'battery': ('battery',)}
 SIZES = {'Small': 0.8, 'Medium': 1.0, 'Large': 1.25}
 LAYERS = (('top', 'On top of windows (see it over games)'), ('normal', 'Normal'),
           ('behind', 'Behind windows (on the desktop, like a clock)'))
@@ -79,6 +81,7 @@ class PrismMonitor:
         self.awake = KeepAwake(settings)
         self.countdown = None
         self.settings_window = SettingsWindow(settings, self.tracker, self.awake)
+        self.weather = WeatherService(settings, __version__)
         self.save_timer = QTimer(singleShot=True, interval=600, timeout=self.save)
         self.screen_timer = QTimer(singleShot=True, interval=700, timeout=self.ensure_visible)
         self.fps_timer = QTimer(interval=2000, timeout=self.supervise_fps)
@@ -98,6 +101,9 @@ class PrismMonitor:
         self.settings_window.helper_remove.connect(self.host.remove_task)
         self.host.setup_finished.connect(self.on_setup_finished)
         self.collector.snapshot.connect(self.on_snapshot)
+        self.weather.updated.connect(lambda w: self.widget.set_weather(w, self.weather.last_status))
+        self.weather.status.connect(self.on_weather_status)
+        self.weather.located.connect(self.save_timer.start)
         self.host.state_changed.connect(self.on_helper_state)
         self.host.owner_hwnd = lambda: int(self.widget.winId()) if self.widget.isVisible() else None
 
@@ -117,6 +123,7 @@ class PrismMonitor:
             self.widget.show()
         self.collector.start()
         self.supervise_batteries()
+        self.weather.apply()
         self.supervise_fps()
         self.fps_timer.start()
         self.hint_pending = False
@@ -144,11 +151,14 @@ class PrismMonitor:
         menu.addSeparator()
         self.act_sections = {}
         for section, text in (('fps', 'Show FPS'), ('system', 'Show CPU / GPU / memory'),
-                              ('fans', 'Show fans'), ('battery', 'Show batteries')):
+                              ('disk', 'Show disk activity'), ('fans', 'Show fans'), ('battery', 'Show batteries')):
             action = QAction(text, menu, checkable=True)
             action.triggered.connect(lambda on, k=section: self.show_section(k, on))
             menu.addAction(action)
             self.act_sections[section] = action
+        self.act_weather = QAction('Show weather', menu, checkable=True)
+        self.act_weather.triggered.connect(self.toggle_weather)
+        menu.addAction(self.act_weather)
         self.look_menu = look = menu.addMenu('Look')
         self.act_style = self.radio_menu(look, 'style', (('poster', 'Poster (like the Still clock)'), ('card', 'Card')),
                                          lambda v: self.set_layout(v, 'style'))
@@ -263,7 +273,7 @@ class PrismMonitor:
             self.sync_menu()
 
     def show_section(self, section, on):
-        """Show or hide a whole Poster section (FPS, system, fans, batteries) from the menu."""
+        """Show or hide a whole Poster section (FPS, system, disk, fans, batteries) from the menu."""
         keys = SECTIONS[section]
         visible = [k for k in self.settings['visible'] if k not in keys]
         if on:
@@ -314,6 +324,7 @@ class PrismMonitor:
         visible = set(self.settings['visible'])
         for section, action in self.act_sections.items():
             action.setChecked(bool(visible & set(SECTIONS[section])))
+        self.act_weather.setChecked(self.settings['weather_enabled'])
         for key, actions in (('style', self.act_style), ('poster_hero', self.act_hero), ('orientation', self.act_layout)):
             for value, action in actions.items():
                 action.setChecked(self.settings[key] == value)
@@ -501,6 +512,8 @@ class PrismMonitor:
         elif key == 'visible':
             self.supervise_fps()
             self.supervise_batteries()
+        elif key in ('weather_enabled', 'weather_place', 'weather_units'):
+            self.weather.apply()
         self.widget.signature = None
         self.widget.relayout()
         if key in ('orientation', 'style'):
@@ -663,6 +676,16 @@ class PrismMonitor:
         self.collector.fps_note = ('OK' if self.presentmon.got_header else
                                    'Waiting for a Vulkan game. Games started before FPS was turned on are not counted.')
 
+    def toggle_weather(self, on):
+        self.set_and_apply('weather_enabled', on)
+        if on and not self.settings['weather_place'].strip():
+            self.show_settings('weather')   # nothing to show until a city is chosen
+
+    def on_weather_status(self, text):
+        self.settings_window.weather_status(text)
+        if self.weather.weather is None:   # the widget explains why there is no weather yet
+            self.widget.set_weather(None, text)
+
     def supervise_batteries(self):
         """Scan device batteries only while the Batteries card is shown."""
         if 'battery' in self.settings['visible']:
@@ -675,6 +698,7 @@ class PrismMonitor:
         self.awake.shutdown()
         self.fps_timer.stop()
         self.batteries.stop()
+        self.weather.stop()
         self.collector.stop()
         self.presentmon.stop()
         self.host.stop()

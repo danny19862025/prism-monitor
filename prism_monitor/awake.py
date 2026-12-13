@@ -154,6 +154,7 @@ class KeepAwake(QObject):
 
     def set_display(self, on):
         self.settings['awake_display'] = bool(on)
+        self.settings['awake_display_chosen'] = True
         if self.session is not None:
             self.session.display = bool(on)
         self.tick()

@@ -31,6 +31,14 @@ DEFAULTS = {
     'visible': list(DEFAULT_VISIBLE),
     'known_metrics': [m.key for m in METRICS],
     'battery_wake_bt': True,         # switch Bluetooth PlayStation controllers to the report that carries battery
+    # Weather (Open-Meteo). Off until switched on; lat/lon are found from the place once.
+    'weather_enabled': False,
+    'weather_place': '',             # what the user typed, e.g. 'Perth, Australia'
+    'weather_label': '',             # the place found, e.g. 'Perth, Western Australia, Australia'
+    'weather_lat': None,
+    'weather_lon': None,
+    'weather_units': 'c',            # c (°C, km/h) | f (°F, mph)
+    'weather_position': 'bottom',    # bottom | top: last or first section (Card look: bar under the cards)
     'fans_visible': None,            # None = fans reporting > 0 rpm when first seen
     'interval': 1.0,                 # seconds
     'always_on_top': True,           # kept in step with 'layer' for older versions
@@ -47,7 +55,8 @@ DEFAULTS = {
     'position': None,                # [x, y] in virtual-desktop coordinates
     'shown': True,
     # Keep awake (the per-session after-action is deliberately not stored)
-    'awake_display': False,          # also keep the display on (caffeinate -d)
+    'awake_display': True,           # also keep the screen on (caffeinate -d); without it the screen still turns off
+    'awake_display_chosen': False,   # the user set awake_display themselves (else it follows the default)
     'awake_minutes': 60,             # last custom duration
     'awake_net_kbps': 150,           # download counts as active above this rate
     'awake_quiet_min': 2.0,          # quiet minutes before a download / CPU job counts as finished
@@ -108,6 +117,18 @@ def validate(data):
         out['fans_visible'] = None
     pos = out['position']
     out['position'] = [int(pos[0]), int(pos[1])] if isinstance(pos, (list, tuple)) and len(pos) == 2 else None
+    out['weather_place'] = str(out['weather_place'] or '')[:120]
+    out['weather_label'] = str(out['weather_label'] or '')[:200]
+    for key, limit in (('weather_lat', 90.0), ('weather_lon', 180.0)):
+        try:
+            value = float(out[key])
+            out[key] = value if -limit <= value <= limit else None
+        except (TypeError, ValueError):
+            out[key] = None
+    if out['weather_lat'] is None or out['weather_lon'] is None:
+        out['weather_lat'] = out['weather_lon'] = None
+    out['weather_units'] = out['weather_units'] if out['weather_units'] in ('c', 'f') else 'c'
+    out['weather_position'] = out['weather_position'] if out['weather_position'] in ('bottom', 'top') else 'bottom'
     out['fps_process'] = str(out['fps_process'] or '')[:260]
     out['cpu_temp_sensor'] = str(out['cpu_temp_sensor'] or '')[:64]
     out['awake_minutes'] = _clamp(out['awake_minutes'], 1, 24 * 60, 60)
@@ -117,7 +138,9 @@ def validate(data):
     out['awake_folder'] = str(out['awake_folder'] or '')[:1024]
     apps = out['awake_auto_apps']
     out['awake_auto_apps'] = [str(a)[:260] for a in apps if a][:50] if isinstance(apps, list) else []
-    for key in ('graphs', 'header', 'color_levels', 'awake_display', 'always_on_top', 'locked', 'click_through', 'launch_at_login', 'native_widget', 'helper_autostart', 'helper_task', 'battery_wake_bt',
+    if not data.get('awake_display_chosen'):
+        out['awake_display'] = DEFAULTS['awake_display']   # older default (screen off) was easy to mistake for a failure
+    for key in ('graphs', 'header', 'color_levels', 'awake_display', 'awake_display_chosen', 'always_on_top', 'locked', 'click_through', 'launch_at_login', 'native_widget', 'helper_autostart', 'helper_task', 'battery_wake_bt', 'weather_enabled',
                 'setup_hint_shown', 'shown'):
         out[key] = bool(out[key])
     return out
