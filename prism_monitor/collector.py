@@ -74,7 +74,8 @@ class Collector(QObject):
                     except Exception as e:
                         snap.status[key] = f'Error: {e}'
                         traceback.print_exc()
-                host_readings, fans, host_info = self.host.read()
+                # The Store build has no sensor helper (it would need administrator rights): host is None.
+                host_readings, fans, host_info = self.host.read() if self.host else ({}, {}, {})
                 # Prefer privileged LibreHardwareMonitor values for CPU metrics; GPU
                 # comes from ADL, with LibreHardwareMonitor's copy as a fallback.
                 for key, item in host_readings.items():
@@ -100,7 +101,8 @@ class Collector(QObject):
                 snap.readings.update({k: v for k, v in fps.items() if v is not None})
                 snap.info['fps_app'] = app
                 snap.status['fps'] = self.fps_note
-                snap.status['helper'] = self.host.detail
+                if self.host:
+                    snap.status['helper'] = self.host.detail
                 self._add_batteries(snap)
                 self.snapshot.emit(snap)
                 elapsed = time.monotonic() - started

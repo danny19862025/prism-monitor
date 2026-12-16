@@ -1,5 +1,7 @@
 # Prism Monitor: hardware statistics widget for Windows 11 and Linux
 
+> **Microsoft Store edition.** This is the `microsoft-store` branch. Its build has no update check (the Store updates it) and no sensor helper (Store apps can't run as administrator), so CPU temperature, CPU power and motherboard fans aren't in it. See [packaging/msix/README.md](../packaging/msix/README.md) for everything that differs and how to build the Store package. The full Windows version is on the `main` branch.
+
 A compact, translucent desktop widget showing live CPU, GPU, memory and game FPS readings, with optional network, disk, fan and clock tiles. It runs as a standard user. Sensors that need administrator rights are read by a separate helper process, which you start yourself.
 
 ## Run it

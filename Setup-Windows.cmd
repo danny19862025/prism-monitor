@@ -20,8 +20,6 @@ if not exist ".venv\Scripts\python.exe" (
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" tools\fetch_sensors.py
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" tools\fetch_monitor_deps.py
-if errorlevel 1 exit /b 1
 echo Prism Monitor setup complete.
 exit /b 0
 :missing_python

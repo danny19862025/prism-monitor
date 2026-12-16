@@ -7,12 +7,15 @@ import time
 from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPointF, QPropertyAnimation, QRectF, QSize, Qt, QTimer,
                             QUrl, Signal)
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import (QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLabel,
+                               QListWidget, QListWidgetItem, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout,
+                               QWidget)
 
 DONATE_URL = 'https://buymeacoffee.com/danny1986'
 REPO_URL = 'https://github.com/danny19862025/prism-monitor'
 SITE_URL = 'https://danny19862025.github.io/prism-monitor/'
+PRIVACY_URL = 'https://github.com/danny19862025/prism-monitor/blob/microsoft-store/PRIVACY.md'
+ISSUES_URL = 'https://github.com/danny19862025/prism-monitor/issues'
 
 
 class SideTabs(QWidget):
@@ -233,7 +236,7 @@ def link_button(text, url):
     button = QPushButton(text)
     button.setObjectName('ghost')
     button.setCursor(Qt.PointingHandCursor)
-    button.setFixedWidth(126)
+    button.setFixedWidth(150)
     button.setToolTip(url)
     button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(url)))
     return button
@@ -314,36 +317,12 @@ class AboutPage(QWidget):
         name = QLabel('Prism Monitor')
         name.setObjectName('abouttitle')
         name.setAlignment(Qt.AlignCenter)
-        ver = QLabel(f'Version {version}')
+        # The Microsoft Store installs and updates this build, so it has no update check of its own.
+        ver = QLabel(f'Version {version} · Microsoft Store')
         ver.setObjectName('hint')
         ver.setAlignment(Qt.AlignCenter)
-        # update check: a button, a status line with animated dots, and Download when newer
-        from .updates import UpdateChecker
-        self.checker = UpdateChecker(version, self)
-        self.checker.finished.connect(self.update_result)
-        self.update_button = QPushButton('Check for updates')
-        self.update_button.setObjectName('ghost')
-        self.update_button.setCursor(Qt.PointingHandCursor)
-        self.update_button.clicked.connect(self.check_updates)
-        self.download_button = QPushButton('Download the update')
-        self.download_button.setObjectName('primary')
-        self.download_button.setCursor(Qt.PointingHandCursor)
-        self.download_button.hide()
-        self.download_url = ''
-        self.download_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.download_url)))
-        self.update_status = QLabel('')
-        self.update_status.setObjectName('hint')
-        self.update_status.setAlignment(Qt.AlignCenter)
-        self.dots = 0
-        self.dots_timer = QTimer(self, interval=350, timeout=self.tick_dots)
-        update_row = QHBoxLayout()
-        update_row.setSpacing(8)
-        update_row.addStretch(1)
-        update_row.addWidget(self.update_button)
-        update_row.addWidget(self.download_button)
-        update_row.addStretch(1)
-        blurb = QLabel('A quiet desktop widget for CPU and GPU temperature, game FPS, fans and battery levels. '
-                       'Free and open source, with no tracking and no ads.')
+        blurb = QLabel('A quiet desktop widget for CPU and GPU load, GPU temperature, game FPS, memory, disk, '
+                       'network, weather and battery levels. Free and open source, with no tracking and no ads.')
         blurb.setWordWrap(True)
         blurb.setAlignment(Qt.AlignCenter)
         blurb.setFixedWidth(460)
@@ -354,27 +333,25 @@ class AboutPage(QWidget):
         thanks.setFixedWidth(460)
         self.coffee = CoffeeButton()
         self.coffee.setFixedWidth(260)
-        links = QHBoxLayout()
+        links = QGridLayout()
         links.setSpacing(8)
-        links.addStretch(1)
-        links.addWidget(link_button('Website', SITE_URL))
-        links.addWidget(link_button('Source code', REPO_URL))
-        links.addStretch(1)
+        for i, (text, url) in enumerate((('Website', SITE_URL), ('Source code', REPO_URL),
+                                         ('Privacy policy', PRIVACY_URL), ('Report a problem', ISSUES_URL))):
+            links.addWidget(link_button(text, url), i // 2, i % 2)
         licence = QLabel('GPL-3.0 licence · Barlow font under the SIL Open Font License · '
-                         'Sensors by LibreHardwareMonitor, FPS by Intel PresentMon')
+                         'FPS by Intel PresentMon')
         licence.setObjectName('hint')
         licence.setWordWrap(True)
         licence.setAlignment(Qt.AlignCenter)
         licence.setFixedWidth(460)
 
+        self.wrapped = (blurb, thanks, licence)
         self.body = QWidget()
         col = QVBoxLayout(self.body)
         col.setSpacing(10)
         col.addWidget(self.logo, 0, Qt.AlignHCenter)
         col.addWidget(name)
         col.addWidget(ver)
-        col.addLayout(update_row)
-        col.addWidget(self.update_status)
         col.addSpacing(6)
         col.addWidget(blurb, 0, Qt.AlignHCenter)
         col.addSpacing(14)
@@ -382,6 +359,7 @@ class AboutPage(QWidget):
         self.coffee_glow = CoffeeGlow(self.coffee)
         col.addWidget(self.coffee_glow, 0, Qt.AlignHCenter)
         col.addLayout(links)
+        col.setAlignment(links, Qt.AlignHCenter)
         col.addSpacing(14)
         col.addWidget(licence, 0, Qt.AlignHCenter)
         outer = QVBoxLayout(self)
@@ -390,50 +368,15 @@ class AboutPage(QWidget):
         outer.addStretch(2)
         self.slide = None
 
-    # updates ----------------------------------------------------------------------
-    def check_updates(self):
-        self.update_button.setEnabled(False)
-        self.download_button.hide()
-        self.dots = 0
-        self.tick_dots()
-        self.dots_timer.start()
-        self.checker.check()
-
-    def tick_dots(self):
-        self.dots = self.dots % 3 + 1
-        self.update_status.setText('Checking GitHub for a newer version' + '.' * self.dots)
-
-    def update_result(self, state, version, url):
-        self.dots_timer.stop()
-        self.update_button.setEnabled(True)
-        self.update_button.setText('Check again')
-        current = self.checker.current
-        if state == 'newer':
-            self.download_url = url
-            self.download_button.setText(f'Download {version}')
-            self.download_button.show()
-            self.update_status.setText(f'Version {version} is available. You have {current}.')
-        elif state == 'current':
-            self.update_status.setText(f'You have the latest version ({current}).')
-        elif state == 'none':
-            self.update_status.setText('No Prism Monitor release was found on GitHub.')
-        else:
-            self.update_status.setText(f'Could not check for updates: {version}')
-        # the new status fades in
-        effect = QGraphicsOpacityEffect(self.update_status)
-        self.update_status.setGraphicsEffect(effect)
-        self.fade = QPropertyAnimation(effect, b'opacity', self)
-        self.fade.setDuration(300)
-        self.fade.setStartValue(0.0)
-        self.fade.setEndValue(1.0)
-        self.fade.finished.connect(lambda: self.update_status.setGraphicsEffect(None))
-        self.fade.start()
-
     def set_accent(self, accent):
         self.logo.accent = QColor(accent)
 
     def showEvent(self, event):
         super().showEvent(event)
+        # The page sits in a scroll area, which sizes it without height-for-width, so a wrapped label
+        # can get one line too few. Reserve the wrapped height once the style has set the font.
+        for label in self.wrapped:
+            label.setMinimumHeight(label.heightForWidth(label.width()))
         QTimer.singleShot(0, self.slide_in)   # after the layout has placed the content
 
     def slide_in(self):

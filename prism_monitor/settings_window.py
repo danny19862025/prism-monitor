@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
                                QSlider, QSpinBox, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
 
-from . import __version__
+from . import __version__, autostart
 from .awake import AFTER, MODES
 from .model import GROUPS, METRICS
 from .settings import resolve_theme
@@ -94,7 +94,7 @@ FPS_NOTES = (
     '(AMD Fluid Motion Frames), frames from games streamed from another PC or cloud, and video players or '
     'apps that do not present through DXGI/D3D. In-game frame generation (FSR 3/DLSS FG) frames are presented by '
     'the game and are counted. Capture needs administrator rights or membership of the Windows "Performance Log '
-    'Users" group; otherwise start the sensor helper and FPS is relayed from it.'
+    'Users" group (then sign out and in again).'
 )
 LINUX = sys.platform.startswith('linux')
 if LINUX:
@@ -113,10 +113,6 @@ if LINUX:
 
 class SettingsWindow(QWidget):
     changed = Signal(str)          # settings key that changed
-    helper_start = Signal()
-    helper_stop = Signal()
-    helper_setup = Signal()
-    helper_remove = Signal()
 
     def __init__(self, settings, tracker, awake=None, parent=None):
         super().__init__(parent)
@@ -195,7 +191,7 @@ class SettingsWindow(QWidget):
         style.currentIndexChanged.connect(lambda: (self.set('style', style.currentData()), self.sync_style()))
         form.addRow('Look', style)
         self.hero_combo = hero = QComboBox()
-        hero.addItem('CPU temperature', 'cpu')
+        hero.addItem('CPU load', 'cpu')
         hero.addItem('GPU temperature', 'gpu')
         hero.setToolTip('The big number in the Poster look. While a game is running it shows FPS instead.')
         hero.setCurrentIndex(max(0, hero.findData(self.settings['poster_hero'])))
@@ -369,7 +365,7 @@ class SettingsWindow(QWidget):
         cpu_row.addWidget(self.cpu_sensor, 1)
         layout.addLayout(cpu_row)
         layout.addWidget(QLabel('Motherboard fans to show (read by the kernel\'s hwmon driver):' if LINUX
-                                 else 'Motherboard fans to show (needs the sensor helper):'))
+                                 else 'Motherboard fans: not in the Microsoft Store version (see the Sensors tab).'))
         self.fan_list = QListWidget()
         self.fan_list.setMaximumHeight(110)
         self.fan_list.itemChanged.connect(self.update_fans)
@@ -462,10 +458,14 @@ class SettingsWindow(QWidget):
         form.addRow('Widget position', layer)
         for key, text in (('locked', 'Lock position'),
                           ('click_through', 'Click-through (turn off from the tray icon)'),
-                          ('launch_at_login', 'Launch at login'),
-                          ('helper_autostart', 'Start the sensor helper on launch (shows the administrator prompt)')):
-            if LINUX and key == 'helper_autostart':
-                continue   # no helper on Linux: the kernel's sensors need no administrator rights
+                          ('launch_at_login', 'Launch at login')):
+            if key == 'launch_at_login' and not LINUX:
+                # The Store package starts at sign-in through its start-up task, switched in Windows Settings.
+                login = QPushButton('Launch at login: choose in Windows Startup apps…')
+                login.setObjectName('ghost')
+                login.clicked.connect(autostart.open_startup_settings)
+                form.addRow(login)
+                continue
             check = QCheckBox(text)
             check.setChecked(self.settings[key])
             check.toggled.connect(lambda v, k=key: self.set(k, v))
@@ -573,35 +573,7 @@ class SettingsWindow(QWidget):
         self.status_label.setWordWrap(True)
         self.status_label.setTextFormat(Qt.RichText)
         layout.addWidget(self.status_label)
-        row = QHBoxLayout()
-        start = QPushButton('Start sensor helper…')
-        start.setToolTip('Starts PrismSensorHost.exe through the Windows administrator prompt.')
-        start.clicked.connect(self.helper_start.emit)
-        stop = QPushButton('Stop sensor helper')
-        stop.clicked.connect(self.helper_stop.emit)
-        row.addWidget(start)
-        row.addWidget(stop)
-        row.addStretch()
-        layout.addLayout(row)
-        self.helper_controls = [start, stop]
-        auto = QHBoxLayout()
-        self.setup_button = QPushButton('Set up automatic sensor helper…')
-        self.setup_button.setToolTip('One administrator prompt: copies the helper into Program Files and registers an '
-                                     'on-demand Task Scheduler task, so it starts without a prompt from then on.')
-        self.setup_button.clicked.connect(self.helper_setup.emit)
-        self.remove_button = QPushButton('Remove automatic helper…')
-        self.remove_button.clicked.connect(self.helper_remove.emit)
-        auto.addWidget(self.setup_button)
-        auto.addWidget(self.remove_button)
-        auto.addStretch()
-        layout.addLayout(auto)
-        self.auto_label = QLabel()
-        self.auto_label.setWordWrap(True)
-        layout.addWidget(self.auto_label)
-        self.helper_controls += [self.setup_button, self.remove_button, self.auto_label]
         if LINUX:
-            for control in self.helper_controls:
-                control.hide()
             info = QLabel(
                 'The widget runs as your user and needs no administrator rights or helper on Linux. CPU load, clock, '
                 'temperature (k10temp/coretemp) and package power (RAPL), RAM, network and disk come from the '
@@ -613,12 +585,13 @@ class SettingsWindow(QWidget):
             layout.addStretch()
             return w
         info = QLabel(
-            'The widget runs as a standard user. GPU (AMD driver), CPU load and clock estimate, RAM, network '
-            'and disk need no special rights. CPU temperature, CPU package power, measured core clocks and '
-            'motherboard fans need ring-0 access: they are read by a small separate helper that uses '
-            'LibreHardwareMonitorLib with the PawnIO driver. The helper only reads sensors, accepts '
-            'connections only from your account, and exits with the widget. Prism Monitor never installs drivers; '
-            'if PawnIO is missing, install it yourself from <a href="https://pawnio.eu/">pawnio.eu</a>.')
+            'This is the Microsoft Store version. It runs as a standard user, like every Store app. AMD GPU '
+            '(through the AMD driver), CPU load and clock estimate, RAM, swap, network, disk, batteries and '
+            'weather all work without special rights.<br><br>'
+            'CPU temperature, CPU package power, measured core clocks and motherboard fans are not included: '
+            'reading them needs a sensor helper with administrator rights, which Store apps cannot use. '
+            'The version from <a href="https://danny19862025.github.io/prism-monitor/">the Prism Monitor website</a> '
+            'has that helper.')
         info.setWordWrap(True)
         info.setOpenExternalLinks(True)
         layout.addWidget(info)
@@ -821,14 +794,14 @@ class SettingsWindow(QWidget):
             self.awake_error.setText('')
 
     # -- live state ----------------------------------------------------------
-    def update_status(self, snapshot, helper_state):
-        self.last = (snapshot, helper_state)
+    def update_status(self, snapshot):
+        self.last_snapshot = snapshot
 
     def refresh_live(self):
         self.update_awake()
         if self.awake is not None and not self.auto_add.count():
             self.fill_open_apps(self.auto_add)
-        snapshot, helper_state = getattr(self, 'last', (None, ('off', '')))
+        snapshot = getattr(self, 'last_snapshot', None)
         status = snapshot.status if snapshot else {}
         names = {'system': 'Windows counters (CPU load/clock, RAM, network, disk)', 'adl': 'AMD GPU driver (ADL)',
                  'fps': 'PresentMon FPS'}
@@ -839,18 +812,6 @@ class SettingsWindow(QWidget):
         if LINUX:
             if status.get('batteries'):
                 lines.append(f"<b>Batteries:</b> {status['batteries']}")
-        else:
-            state, detail = helper_state
-            lines.append(f'<b>Sensor helper:</b> {state} — {detail}')
-            from .host import installed_root, task_status
-            auto_status = task_status()
-            self.auto_label.setText('Automatic helper: ' + {
-                'ready': f'set up ({installed_root()}); starts without a prompt.',
-                'outdated': 'set up, but from a different version; run the repair/update button.',
-                'missing': 'not set up; the helper needs an administrator prompt each time.'}[auto_status])
-            self.setup_button.setText('Set up automatic sensor helper…' if auto_status == 'missing'
-                                      else 'Repair / update automatic helper…')
-            self.remove_button.setEnabled(auto_status != 'missing')
         if snapshot and snapshot.info.get('cpu_temp_sensor'):
             lines.append(f"<b>CPU temperature sensor:</b> {snapshot.info['cpu_temp_sensor']}")
         self.status_label.setText('<br>'.join(lines))

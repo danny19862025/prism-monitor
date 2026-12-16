@@ -20,7 +20,7 @@ Version pinned: 6.17.0. GPL-2.0-or-later with the bootloader exception: `license
 
 ## LibreHardwareMonitorLib 0.9.6 (Windows sensor helper)
 
-https://github.com/LibreHardwareMonitor/LibreHardwareMonitor, release v0.9.6, fetched and checksum-verified by `tools/fetch_monitor_deps.py`. Mozilla Public License 2.0, copied to `licenses/LibreHardwareMonitor-MPL-2.0.txt` in the Windows package. The unmodified library and its bundled .NET dependency assemblies run in a separate helper process, `PrismSensorHost.exe`, built from `monitor/sensorhost/PrismSensorHost.cs`. The helper reads ring-0 sensors through the PawnIO driver, which Prism Monitor does not install.
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor, release v0.9.6, fetched and checksum-verified by `tools/fetch_monitor_deps.py`. Mozilla Public License 2.0, copied to `licenses/LibreHardwareMonitor-MPL-2.0.txt` in the Windows package. The unmodified library and its bundled .NET dependency assemblies run in a separate helper process, `PrismSensorHost.exe`, built from `monitor/sensorhost/PrismSensorHost.cs`. The helper reads ring-0 sensors through the PawnIO driver, which Prism Monitor does not install. The Microsoft Store edition (this `microsoft-store` branch) does not include the helper or the library.
 
 ## Barlow font (Poster look)
 

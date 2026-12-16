@@ -291,15 +291,15 @@ class WidgetTests(QtTestCase):
         from prism_monitor.settings_window import SettingsWindow
         with tempfile.TemporaryDirectory() as d:
             window = SettingsWindow(Settings(Path(d) / 's.json'), FrameTracker(own_pid=999))
-            window.update_status(Snapshot(status={'system': 'OK', 'fps': 'OK'}), ('off', 'Not started.'))
+            window.update_status(Snapshot(status={'system': 'OK', 'fps': 'OK'}))
             window.show()            # showEvent → refresh_live
             window.refresh_live()
             self.assertIn('Status: OK', window.fps_status.text())
             if sys.platform.startswith('linux'):
                 self.assertIn('Linux kernel sensors', window.status_label.text())
-                self.assertTrue(window.auto_label.isHidden())
             else:
-                self.assertTrue(window.auto_label.text().startswith('Automatic helper:'))
+                self.assertIn('Windows counters', window.status_label.text())
+                self.assertNotIn('Sensor helper', window.status_label.text())   # none in the Store build
             window.close()
 
 
@@ -428,22 +428,7 @@ class PosterTests(QtTestCase):
             self.assertIsNone(w.about.coffee.findChild(Glow))
             w.grab()
 
-    def test_update_check_picks_newest_monitor_release(self):
-        from prism_monitor.updates import compare, latest_release
-        releases = [{'tag_name': 'prism-light-v2.0.0', 'html_url': 'light'},
-                    {'tag_name': 'prism-monitor-v1.0.10', 'html_url': 'u10'},
-                    {'tag_name': 'prism-monitor-v1.0.9', 'html_url': 'u9'},
-                    {'tag_name': 'prism-monitor-v2.0.0', 'html_url': 'beta', 'prerelease': True},
-                    {'tag_name': 'prism-monitor-v3.0.0', 'html_url': 'draft', 'draft': True}]
-        self.assertEqual(latest_release(releases), ('1.0.10', 'u10'))       # numeric, not text, order
-        self.assertEqual(compare('1.0.4', releases)[:2], ('newer', '1.0.10'))
-        self.assertEqual(compare('1.0.10', releases)[0], 'current')
-        self.assertEqual(compare('1.1.0', releases)[0], 'current')          # a build newer than any release
-        self.assertEqual(compare('1.0.4', {'message': 'rate limited'})[0], 'none')
-        self.assertEqual(latest_release(releases + [{'tag_name': 'v1.1.0', 'html_url': 'new'}]),
-                         ('1.1.0', 'new'))                      # this repo's own vX.Y.Z tags
-
-    def test_about_update_states_and_font(self):
+    def test_about_links_and_font(self):
         import time
         from prism_monitor.settings_window import SettingsWindow
         with tempfile.TemporaryDirectory() as d:
@@ -453,17 +438,15 @@ class PosterTests(QtTestCase):
             w.relayout()
             self.assertEqual(w.poster.family, 'Consolas')
             win = SettingsWindow(w.settings, FrameTracker(own_pid=999))
+            from PySide6.QtWidgets import QLabel, QPushButton
             about = win.about
-            about.update_result('newer', '1.0.9', 'https://example.invalid/r')
-            self.assertFalse(about.download_button.isHidden())
-            self.assertIn('1.0.9', about.update_status.text())
-            about.update_result('current', '1.0.9', '')
-            self.assertIn('latest', about.update_status.text())
-            about.update_result('error', 'offline', '')
-            self.assertIn('offline', about.update_status.text())
-            links = {b.text(): b.toolTip() for b in about.findChildren(type(about.update_button))}
+            self.assertFalse(hasattr(about, 'update_button'))          # the Store delivers updates
+            self.assertIn('Microsoft Store', ' '.join(l.text() for l in about.findChildren(QLabel)))
+            links = {b.text(): b.toolTip() for b in about.findChildren(QPushButton)}
             self.assertEqual(links['Website'], 'https://danny19862025.github.io/prism-monitor/')
             self.assertEqual(links['Source code'], 'https://github.com/danny19862025/prism-monitor')
+            self.assertTrue(links['Privacy policy'].endswith('/PRIVACY.md'))
+            self.assertTrue(links['Report a problem'].endswith('/issues'))
 
     def test_behind_windows_flag(self):
         from PySide6.QtCore import Qt

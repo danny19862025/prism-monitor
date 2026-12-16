@@ -52,10 +52,10 @@ def level(key, item):
     return 'hot' if value >= hot else 'warn' if value >= warn else None
 
 HINTS = {
-    'cpu_temp': 'CPU temperature needs the sensor helper and the PawnIO driver. Right-click the widget or tray '
-                'icon → "Set up automatic CPU sensors" (one administrator prompt, then it starts automatically).',
-    'cpu_power': 'CPU package power needs the sensor helper (administrator) and the PawnIO driver.',
-    'fans': 'Motherboard fan speeds need the sensor helper (administrator) and the PawnIO driver.',
+    'cpu_temp': 'CPU temperature is not in the Microsoft Store version: it needs a sensor helper with '
+                'administrator rights, which Store apps cannot use. See Settings → Sensors.',
+    'cpu_power': 'CPU package power is not in the Microsoft Store version (it needs administrator rights).',
+    'fans': 'Motherboard fan speeds are not in the Microsoft Store version (they need administrator rights).',
     'fps': 'No presenting game found. Focus the game, or pick its process in Settings → Game FPS.',
     'frametime': 'Frame time comes from the same PresentMon capture as FPS.',
     'swap_used': 'No swap space is configured (no swap partition, swap file or zram; on Windows, no page file).',
@@ -707,7 +707,7 @@ class MonitorWidget(QWidget):
                     for name, value in snap.info['cpu_temps'].items())
                 extra += '\nChoose the sensor in Settings → Metrics.'
             if key == 'cpu_clock' and item.source == 'pdh':
-                extra = '\nEstimated like Task Manager (base clock × processor performance). Start the sensor helper for measured core clocks.'
+                extra = '\nEstimated like Task Manager (base clock × processor performance).'
             if key in ('fps', 'frametime') and snap and snap.info.get('fps_app'):
                 extra += f"\nProcess: {snap.info['fps_app']}"
             return f'Source: {src}{extra}'

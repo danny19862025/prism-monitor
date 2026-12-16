@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Prism Monitor for the Microsoft Store (MSIX). Built by packaging\msix\build.ps1, which fills in
+  Version from prism_monitor\__init__.py. The package is not signed here: the Store signs it when
+  it is submitted.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <!--
+    Replace the three TODO values with the ones from Partner Center > Prism Monitor >
+    Product management > Product identity:
+      Identity Name          = "Package/Identity/Name"
+      Identity Publisher     = "Package/Identity/Publisher"        (starts with CN=)
+      PublisherDisplayName   = "Package/Properties/PublisherDisplayName"
+    build.ps1 refuses to make a Store package while any TODO value is left.
+  -->
+  <Identity
+    Name="TODO.PartnerCenter.IdentityName"
+    Publisher="CN=TODO-PartnerCenter-Publisher"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Prism Monitor</DisplayName>
+    <PublisherDisplayName>TODO PartnerCenter PublisherDisplayName</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>A quiet desktop widget for CPU and GPU load, GPU temperature, game FPS, memory, disk, network, weather and battery levels.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 1809 or later, desktop only. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="PrismMonitor" Executable="PrismMonitor.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Prism Monitor"
+        Description="Hardware stats desktop widget"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Opens Prism Monitor at sign-in, in place of the installer's Run key, which a package
+             can't use. On by default: Windows turns it on the first time Prism Monitor runs, and the
+             person switches it in Settings > Apps > Startup (the app's menu opens that page). -->
+        <desktop:Extension Category="windows.startupTask" Executable="PrismMonitor.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="PrismMonitorAtSignIn" Enabled="true" DisplayName="Prism Monitor" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

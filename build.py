@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Prism Light contributors
-"""Build Prism Monitor as a portable Windows folder, ZIP and installer.
+"""Build the Microsoft Store edition of Prism Monitor: the app folder that goes into the MSIX package.
 
     .venv\\Scripts\\python build.py
 
-Output: dist/PrismMonitor/PrismMonitor.exe and dist/PrismMonitor-windows.zip.
+Output: dist/PrismMonitor/PrismMonitor.exe. packaging\\msix\\build.ps1 runs this and then packs the folder.
+Unlike the main branch, there is no sensor helper (it needs administrator rights), no ZIP and no installer:
+the Store installs and updates the app.
 """
 import os
 import shutil
@@ -16,7 +18,6 @@ root = Path(__file__).resolve().parent
 if sys.platform != 'win32':
     raise SystemExit('Prism Monitor is a Windows widget; build it on Windows.')
 subprocess.run([sys.executable, str(root / 'tools' / 'fetch_sensors.py')], cwd=root, check=True)
-subprocess.run([sys.executable, str(root / 'tools' / 'fetch_monitor_deps.py')], cwd=root, check=True)
 
 # Application icon, drawn by the same code as the tray icon.
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -56,34 +57,16 @@ for path in (bundle / '_internal').glob('libcrypto-*.dll'):
     path.unlink()
 for path in (bundle / '_internal').glob('libssl-*.dll'):
     path.unlink()
-shutil.copytree(root / 'vendor' / 'sensorhost', bundle / 'vendor' / 'sensorhost', dirs_exist_ok=True)
 shutil.copytree(root / 'vendor' / 'presentmon', bundle / 'vendor' / 'presentmon', dirs_exist_ok=True)
 licenses = bundle / 'licenses'
 licenses.mkdir(exist_ok=True)
 shutil.copy2(root / 'LICENSE', bundle / 'LICENSE.txt')
 shutil.copy2(root / 'licenses' / 'PresentMon-MIT.txt', licenses / 'PresentMon-MIT.txt')
-shutil.copy2(root / 'vendor' / 'sensorhost' / 'LibreHardwareMonitor-LICENSE.txt', licenses / 'LibreHardwareMonitor-MPL-2.0.txt')
 shutil.copytree(root / 'licenses' / 'Qt-license-texts', licenses / 'Qt-license-texts', dirs_exist_ok=True)
 shutil.copy2(root / 'licenses' / 'PyInstaller-COPYING.txt', licenses / 'PyInstaller-COPYING.txt')
 shutil.copy2(root / 'licenses' / 'Python-PSF-2.0.txt', licenses / 'Python-PSF-2.0.txt')
-shutil.copy2(root / 'docs' / 'GUIDE.md', bundle / 'README.md')
-shutil.copy2(root / 'THIRD_PARTY_NOTICES.md', bundle / 'THIRD_PARTY_NOTICES.md')
-shutil.copytree(root / 'monitor', bundle / 'source' / 'monitor', dirs_exist_ok=True)
 shutil.copy2(root / 'licenses' / 'Barlow-OFL.txt', licenses / 'Barlow-OFL.txt')
+shutil.copy2(root / 'THIRD_PARTY_NOTICES.md', bundle / 'THIRD_PARTY_NOTICES.md')
 shutil.copytree(root / 'prism_monitor', bundle / 'source' / 'prism_monitor', dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns('__pycache__'))
-archive = shutil.make_archive(str(root / 'dist' / 'PrismMonitor-windows'), 'zip', root / 'dist', 'PrismMonitor')
-print(f'Portable folder: {bundle}\nZIP: {archive}')
-
-# Windows installer (Inno Setup 6). Skipped with a note when ISCC is not installed.
-from prism_monitor import __version__  # noqa: E402
-candidates = [Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs' / 'Inno Setup 6' / 'ISCC.exe',
-              Path(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')) / 'Inno Setup 6' / 'ISCC.exe',
-              Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'Inno Setup 6' / 'ISCC.exe']
-iscc = shutil.which('iscc') or next((str(p) for p in candidates if p.is_file()), None)
-if iscc:
-    subprocess.run([iscc, '/Q', f'/DAppVersion={__version__}', str(root / 'installer' / 'PrismMonitor.iss')],
-                   cwd=root, check=True)
-    print(f"Installer: {root / 'dist' / f'PrismMonitor-Setup-{__version__}.exe'}")
-else:
-    print('Inno Setup 6 not found; installer skipped (winget install JRSoftware.InnoSetup).')
+print(f'App folder: {bundle}')

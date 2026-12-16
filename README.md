@@ -2,6 +2,8 @@
 
 # Prism Monitor
 
+> **Microsoft Store edition.** This is the `microsoft-store` branch. Its build has no update check (the Store updates it) and no sensor helper (Store apps can't run as administrator), so CPU temperature, CPU power and motherboard fans aren't in it. See [packaging/msix/README.md](packaging/msix/README.md) for everything that differs and how to build the Store package. The full Windows version is on the `main` branch.
+
 **Live FPS, thermals and fans in one quiet desktop overlay for Windows 10/11 and Linux.**
 
 An always-on-top, open-source desktop widget showing game FPS, CPU and GPU temperature and load, memory, disk activity, motherboard fan speeds, controller, keyboard and headset batteries and optional local weather. Strictly read-only — it never touches fan curves, voltages or clocks, and sends zero telemetry.

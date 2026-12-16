@@ -43,6 +43,15 @@ def linux_command():
     return f'{_exec_arg(sys.executable)} {_exec_arg(str(script))}'
 
 
+def open_startup_settings():
+    """Open Windows Settings > Apps > Startup. A packaged (Store) app can't use the Run key: Windows
+    redirects the package's registry writes. It starts at sign-in through the start-up task declared in
+    its manifest instead, and only the person can switch that, there."""
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    QDesktopServices.openUrl(QUrl('ms-settings:startupapps'))
+
+
 def enabled():
     if sys.platform.startswith('linux'):
         return linux_entry().is_file()

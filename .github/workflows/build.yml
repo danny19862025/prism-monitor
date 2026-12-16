@@ -33,17 +33,13 @@ jobs:
       - name: Build the game FPS layer (Linux)
         if: runner.os == 'Linux'
         run: python tools/build_fps_layer.py
-      - name: Build the Windows app, ZIP and installer
+      - name: Build the Microsoft Store package (placeholder identity, for checking only)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          choco install innosetup --no-progress -y
-          python build.py
+        run: ./packaging/msix/build.ps1 -AllowPlaceholders -Python python
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
-          name: PrismMonitor-windows
-          path: |
-            dist/PrismMonitor-windows.zip
-            dist/PrismMonitor-Setup-*.exe
+          name: PrismMonitor-msix-placeholder
+          path: dist/PrismMonitor-*-x64.msix
           if-no-files-found: error

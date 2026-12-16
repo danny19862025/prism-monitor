@@ -21,7 +21,7 @@ from .batteries import BatteryMonitor, scan as scan_batteries
 from .weather import WeatherService
 from .collector import Collector
 from .fps import FrameTracker, LinuxFrameReceiver, LocalPresentMon
-from .host import HostClient, vendor_dir
+from .host import vendor_dir
 from .settings import Settings
 from .settings_window import SettingsWindow
 from .widget import MonitorWidget
@@ -35,6 +35,13 @@ def make_icon(accent, awake=False):
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.transparent)
     p = QPainter(pixmap)
+    paint_icon(p, accent, awake)
+    p.end()
+    return QIcon(pixmap)
+
+
+def paint_icon(p, accent, awake=False):
+    """The app icon on a 64x64 grid; scale the painter first to draw it at another size."""
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(Qt.NoPen)
     p.setBrush(QColor(20, 23, 32))
@@ -46,8 +53,6 @@ def make_icon(accent, awake=False):
         p.setBrush(QColor('#ffb547'))
         p.setPen(QColor(20, 23, 32))
         p.drawEllipse(QRectF(40, 2, 22, 22))
-    p.end()
-    return QIcon(pixmap)
 
 
 # Menu sections and the metrics each one switches, as in the Linux app's menu.
@@ -64,9 +69,7 @@ class PrismMonitor:
         self.app = app
         self.settings = settings
         self.tracker = FrameTracker()
-        self.host = HostClient(self.tracker)
-        self.host.interval_ms = round(settings['interval'] * 1000)
-        self.collector = Collector(self.host, self.tracker, settings['interval'])
+        self.collector = Collector(None, self.tracker, settings['interval'])
         self.collector.fps_target = settings['fps_process']
         self.collector.cpu_temp_sensor = settings['cpu_temp_sensor']
         self.batteries = BatteryMonitor(scanner=lambda: scan_batteries(self.settings['battery_wake_bt']))
@@ -75,7 +78,6 @@ class PrismMonitor:
             self.presentmon = LinuxFrameReceiver(self.tracker)   # same interface, fed by the Vulkan layer
         else:
             self.presentmon = LocalPresentMon(vendor_dir() / 'presentmon' / 'PresentMon.exe', self.tracker)
-        self.fps_mode = 'local'
         self.fps_retry_at = 0.0
         self.widget = MonitorWidget(settings)
         self.awake = KeepAwake(settings)
@@ -95,17 +97,10 @@ class PrismMonitor:
         self.awake.changed.connect(self.on_awake_changed)
         self.awake.finished.connect(self.on_awake_finished)
         self.settings_window.changed.connect(self.setting_changed)
-        self.settings_window.helper_start.connect(self.start_helper)
-        self.settings_window.helper_stop.connect(self.host.stop)
-        self.settings_window.helper_setup.connect(self.host.setup_task)
-        self.settings_window.helper_remove.connect(self.host.remove_task)
-        self.host.setup_finished.connect(self.on_setup_finished)
         self.collector.snapshot.connect(self.on_snapshot)
         self.weather.updated.connect(lambda w: self.widget.set_weather(w, self.weather.last_status))
         self.weather.status.connect(self.on_weather_status)
         self.weather.located.connect(self.save_timer.start)
-        self.host.state_changed.connect(self.on_helper_state)
-        self.host.owner_hwnd = lambda: int(self.widget.winId()) if self.widget.isVisible() else None
 
         self.build_tray()
         # The System theme follows Windows when you switch between light and dark mode.
@@ -126,18 +121,10 @@ class PrismMonitor:
         self.weather.apply()
         self.supervise_fps()
         self.fps_timer.start()
-        self.hint_pending = False
-        if LINUX:
-            pass   # no sensor helper on Linux: the kernel's sensors need no administrator rights
-        elif settings['helper_task']:
-            QTimer.singleShot(800, self.start_automatic_helper)   # installed task: no prompt
-        elif settings['helper_autostart']:
-            QTimer.singleShot(1500, self.start_helper)
-        elif not settings['setup_hint_shown']:
-            QTimer.singleShot(4000, self.show_setup_hint)
         if settings.error:
             self.tray.showMessage(APP_NAME, settings.error, QSystemTrayIcon.Warning, 6000)
-        autostart.sync(settings['launch_at_login'])
+        if LINUX:
+            autostart.sync(settings['launch_at_login'])
 
     # -- tray ---------------------------------------------------------------
     def build_tray(self):
@@ -164,7 +151,7 @@ class PrismMonitor:
                                          lambda v: self.set_layout(v, 'style'))
         self.hero_menu = menu.addMenu('Big number')
         self.act_hero = self.radio_menu(self.hero_menu, 'poster_hero',
-                                        (('cpu', 'CPU temperature'), ('gpu', 'GPU temperature (CPU if no GPU sensor)')),
+                                        (('cpu', 'CPU load'), ('gpu', 'GPU temperature (CPU load if no GPU sensor)')),
                                         lambda v: self.set_and_apply('poster_hero', v))
         self.size_menu = menu.addMenu('Size')
         self.act_size = self.radio_menu(self.size_menu, 'scale', tuple((v, t) for t, v in SIZES.items()),
@@ -186,22 +173,23 @@ class PrismMonitor:
         menu.addSeparator()
         self.act_lock = self.check_action('Lock position', 'locked')
         self.act_click = self.check_action('Click-through (undo from the tray icon)', 'click_through')
-        self.act_login = self.check_action('Start when I sign in', 'launch_at_login')
+        if LINUX:
+            self.act_login = self.check_action('Start when I sign in', 'launch_at_login')
+        else:
+            # The Store package signs in through its start-up task, which Windows Settings switches on and off.
+            self.act_login = menu.addAction('Start when I sign in…', autostart.open_startup_settings)
         self.awake_menu = AwakeMenu(self.awake, os.getpid(), menu)
         self.awake_menu.settings_requested.connect(lambda: self.show_settings('awake'))
         self.awake_menu.error.connect(lambda m: self.tray.showMessage('Keep awake', m, QSystemTrayIcon.Warning, 5000))
         self.widget.awake_requested.connect(lambda pos: self.awake_menu.popup(pos))
         menu.addMenu(self.awake_menu)
         menu.addSeparator()
-        self.act_helper = menu.addAction('Start sensor helper (administrator)…', self.toggle_helper)
-        self.act_setup = menu.addAction('Set up automatic CPU sensors (one-time)…', self.host.setup_task)
         menu.addAction('Reset widget position', self.reset_position)
         menu.addSeparator()
         menu.addAction('Quit Prism Monitor', self.app.quit)
         menu.aboutToShow.connect(self.sync_menu)
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(self.tray_activated)
-        self.tray.messageClicked.connect(self.tray_message_clicked)
         self.tray.show()
 
     def radio_menu(self, menu, key, choices, apply):
@@ -290,7 +278,7 @@ class PrismMonitor:
             self.show_section(parts[1], parts[2] == 'on')
         elif parts[0] == 'hero' and len(parts) == 2 and parts[1] in ('cpu', 'gpu'):
             self.set_and_apply('poster_hero', parts[1])
-        elif parts[0] == 'login' and len(parts) == 2 and parts[1] in ('on', 'off'):
+        elif LINUX and parts[0] == 'login' and len(parts) == 2 and parts[1] in ('on', 'off'):
             self.set_and_apply('launch_at_login', parts[1] == 'on')
         elif parts[0] == 'settings' and len(parts) <= 2 and (len(parts) == 1 or parts[1] in self.REMOTE_TABS):
             self.show_settings(parts[1] if len(parts) == 2 else None)
@@ -316,8 +304,10 @@ class PrismMonitor:
         self.act_show.setText('Hide widget' if self.widget.isVisible() else 'Show widget')
         for value, action in self.act_layer.items():
             action.setChecked(self.settings['layer'] == value)
-        for action, key in ((self.act_lock, 'locked'), (self.act_click, 'click_through'),
-                            (self.act_login, 'launch_at_login')):
+        checks = [(self.act_lock, 'locked'), (self.act_click, 'click_through')]
+        if LINUX:
+            checks.append((self.act_login, 'launch_at_login'))
+        for action, key in checks:
             action.blockSignals(True)
             action.setChecked(self.settings[key])
             action.blockSignals(False)
@@ -348,17 +338,6 @@ class PrismMonitor:
             for choice, action in actions.items():
                 action.setChecked(choice == value or (choice == 'custom' and value not in actions))
         self.layout_menu.menuAction().setVisible(not poster)
-        connected = self.host.state in ('connected', 'starting')
-        automatic = self.settings['helper_task']
-        self.act_helper.setText('Stop sensor helper' if connected else
-                                'Start sensor helper' if automatic else 'Start sensor helper (administrator)…')
-        from .host import task_status
-        status = task_status()
-        self.act_setup.setText('Set up automatic CPU sensors (one-time)…' if status == 'missing'
-                               else 'Update CPU sensor helper…')
-        self.act_setup.setVisible((not automatic or status != 'ready') and not LINUX)
-        self.act_setup.setEnabled(self.host.state != 'setup')
-        self.act_helper.setVisible(not LINUX)
 
     def system_theme_changed(self, *_):
         if self.settings['theme'] == 'system':
@@ -397,75 +376,6 @@ class PrismMonitor:
         self.settings['shown'] = self.widget.isVisible()
         self.save_timer.start()
 
-    def toggle_helper(self):
-        if self.host.state in ('connected', 'starting'):
-            self.host.stop()
-        else:
-            self.start_helper()
-
-    def start_helper(self):
-        self.host.start(use_task=self.settings['helper_task'])
-
-    def start_automatic_helper(self):
-        """Start the installed helper; after an app update, refresh its protected copy first (one prompt)."""
-        from .host import task_status
-        status = task_status()
-        if status == 'ready':
-            self.start_helper()
-        elif status == 'outdated':
-            # Prompting from the background only flashes the taskbar and can time out; a click on the
-            # notification lets Windows show the prompt in front.
-            self.hint_pending = True
-            self.tray.showMessage('Update the CPU sensor helper',
-                                  'Prism Monitor was updated. Click here and approve the Windows prompt once to '
-                                  'show CPU temperature again.', QSystemTrayIcon.Information, 30000)
-            self.host.set_state('failed', 'The sensor helper needs a one-time update: click the tray notification '
-                                'or choose "Update CPU sensor helper" in the tray menu.')
-        else:
-            self.settings['helper_task'] = False
-            self.save()
-            self.show_setup_hint()
-
-    def setup_or_start(self):
-        """--setup-helper: set up the automatic helper unless it is already current."""
-        from .host import task_status
-        if task_status() == 'ready':
-            if not self.settings['helper_task']:
-                self.settings['helper_task'] = True
-                self.save()
-            self.start_helper()
-        else:
-            self.host.setup_task()
-
-    def show_setup_hint(self):
-        if self.settings['helper_task'] or self.host.state in ('connected', 'starting', 'setup'):
-            return
-        self.hint_pending = True
-        self.settings['setup_hint_shown'] = True
-        self.save_timer.start()
-        self.tray.showMessage('CPU temperature needs a one-time setup',
-                              'Click here to set up the sensor helper. Windows asks for administrator approval once; '
-                              'after that CPU temperature, power and fans show automatically.',
-                              QSystemTrayIcon.Information, 15000)
-
-    def tray_message_clicked(self):
-        if self.hint_pending:
-            self.hint_pending = False
-            self.host.setup_task()
-
-    def on_setup_finished(self, installed, message):
-        from .host import task_status
-        # Keep automatic mode while a protected copy exists (e.g. a declined update prompt): the next
-        # launch asks again instead of silently dropping back to "not set up".
-        self.settings['helper_task'] = installed or task_status() != 'missing'
-        self.save()
-        self.settings_window.update_status(self.last_snapshot, (self.host.state, message))
-        self.settings_window.refresh_live()
-        ok = installed or 'removed' in message
-        self.tray.showMessage(APP_NAME, message, QSystemTrayIcon.Information if ok else QSystemTrayIcon.Warning, 6000)
-        if installed:
-            self.start_helper()
-
     def show_settings(self, tab=None):
         w = self.settings_window
         w.sync_checks()
@@ -495,8 +405,7 @@ class PrismMonitor:
                                       QSystemTrayIcon.Information, 4000)
         elif key == 'interval':
             self.collector.set_interval(s['interval'])
-            self.host.set_interval(round(s['interval'] * 1000))
-        elif key == 'launch_at_login':
+        elif key == 'launch_at_login' and LINUX:
             ok, message = autostart.sync(s['launch_at_login'])
             if not ok:
                 QMessageBox.warning(self.settings_window, APP_NAME, message)
@@ -571,7 +480,7 @@ class PrismMonitor:
             content = self.widget.poster or self.widget.poster_content(time.monotonic())
             self.publisher.write(publish.document(content, self.widget.poster_ink(), self.settings['interval'],
                                                   self.menu_state()))
-        self.settings_window.update_status(snap, (self.host.state, self.host.detail))
+        self.settings_window.update_status(snap)
         fps = snap.readings.get('fps')
         tip = [APP_NAME]
         for key, label, fmt in (('cpu_temp', 'CPU', '{:.0f} °C'), ('gpu_temp', 'GPU', '{:.0f} °C')):
@@ -607,12 +516,6 @@ class PrismMonitor:
         self.tray.showMessage('Keep awake finished', f'{message} {AFTER[action]} in 60 s unless you cancel.',
                               QSystemTrayIcon.Information, 8000)
 
-    def on_helper_state(self, state):
-        self.settings_window.update_status(self.last_snapshot, (state, self.host.detail))
-        if state == 'failed':
-            self.tray.showMessage(APP_NAME, self.host.detail, QSystemTrayIcon.Warning, 5000)
-        self.supervise_fps()
-
     def supervise_fps(self):
         if self.closing:
             return
@@ -622,31 +525,14 @@ class PrismMonitor:
             return
         if not visible & {'fps', 'frametime'}:
             self.presentmon.stop()
-            self.host.set_presentmon(False) if self.host.want_presentmon else None
             self.collector.fps_note = 'FPS capture is off (FPS and frame time are hidden).'
             return
-        if os.environ.get('PRISM_MONITOR_FPS_VIA_HELPER') == '1' and self.host.state == 'connected':
-            self.presentmon.stop()   # test hook: exercise the helper relay path
-            self.fps_mode = 'host'
-        if self.fps_mode == 'host':
-            if self.host.state == 'connected':
-                if not self.host.want_presentmon:
-                    self.tracker.reset()
-                    self.host.set_presentmon(True)
-                self.collector.fps_note = 'OK (PresentMon relayed by the sensor helper)'
-                return
-            self.host.want_presentmon = False
-            self.fps_mode = 'local'
         if self.presentmon.running:
             self.collector.fps_note = 'OK' if self.presentmon.got_header else 'Starting PresentMon…'
             return
         error = self.presentmon.error
         if error and 'ETW' in error:
-            if self.host.state == 'connected':
-                self.fps_mode = 'host'
-                self.supervise_fps()
-                return
-            self.collector.fps_note = error + ' Start the sensor helper to relay FPS.'
+            self.collector.fps_note = error + ' Add your account to the "Performance Log Users" group, then sign in again.'
             if time.monotonic() < self.fps_retry_at:
                 return
             self.fps_retry_at = time.monotonic() + 30
@@ -701,7 +587,6 @@ class PrismMonitor:
         self.weather.stop()
         self.collector.stop()
         self.presentmon.stop()
-        self.host.stop()
         if self.publisher:
             self.publisher.clear()
         self.settings['shown'] = self.widget.isVisible()
@@ -730,11 +615,8 @@ def main(argv=None):
     parser.add_argument('--config', help='settings file path (for testing)')
     parser.add_argument('--smoke-test', action='store_true', help='start, collect a few snapshots, then exit')
     parser.add_argument('--grab', help='with --smoke-test: save a PNG of the widget (and settings window) here')
-    parser.add_argument('--start-helper', action='store_true', help='start the sensor helper immediately')
-    parser.add_argument('--setup-helper', action='store_true',
-                        help='run the one-time automatic sensor helper setup (one administrator prompt)')
     parser.add_argument('--launch-at-login', action='store_true',
-                        help='turn on "Start when I sign in" (used by the installers)')
+                        help='turn on "Start when I sign in" (used by the Linux installer)')
     parser.add_argument('--do', metavar='ACTION',
                         help='a menu command from the desktop widget, e.g. section:fans:off, hero:gpu, settings:awake')
     parser.add_argument('--native-widget', action='store_true',
@@ -750,8 +632,7 @@ def main(argv=None):
     app.setApplicationName('PrismMonitor')
     app.setApplicationDisplayName(APP_NAME)
     app.setQuitOnLastWindowClosed(False)
-    words = [w for w, on in ((b'setup', args.setup_helper), (b'login', args.launch_at_login),
-                             (b'native', args.native_widget)) if on]
+    words = [w for w, on in ((b'login', args.launch_at_login), (b'native', args.native_widget)) if on]
     if args.do and all(c.isalnum() or c in ':_' for c in args.do):
         words.append(b'do:' + args.do.encode())
     message = b' '.join(words) or b'show'
@@ -759,7 +640,7 @@ def main(argv=None):
     if server is None:
         return 0
     settings = Settings(args.config)
-    if args.launch_at_login and not settings['launch_at_login']:
+    if LINUX and args.launch_at_login and not settings['launch_at_login']:
         # Saved before startup: PrismMonitor syncs the autostart entry from this setting on launch.
         settings['launch_at_login'] = True
         try:
@@ -788,9 +669,7 @@ def main(argv=None):
         words = [w for w in words if not w.startswith(b'do:')]
         if commands and not words:
             return                                           # a widget menu command only
-        if b'setup' in words:
-            monitor.setup_or_start()
-        if b'login' in words:
+        if LINUX and b'login' in words:
             monitor.set_and_apply('launch_at_login', True)   # syncs the entry and the menu, then saves
             monitor.sync_menu()
         if b'native' in words:
@@ -806,10 +685,6 @@ def main(argv=None):
     server.newConnection.connect(incoming)
     if args.do:     # no monitor was running: this one starts, then applies the widget's command
         QTimer.singleShot(0, lambda: monitor.remote(args.do))
-    if args.start_helper:
-        QTimer.singleShot(200, monitor.start_helper)
-    if args.setup_helper:
-        QTimer.singleShot(500, monitor.setup_or_start)
     if args.smoke_test:
         def report():
             if args.grab:
