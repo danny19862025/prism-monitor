@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QGraphicsDropShadowEffect, QGraphicsOpacityEffect
 
 DONATE_URL = 'https://buymeacoffee.com/danny1986'
 REPO_URL = 'https://github.com/danny19862025/prism-monitor'
+SITE_URL = 'https://danny19862025.github.io/prism-monitor/'
 
 
 class SideTabs(QWidget):
@@ -228,6 +229,16 @@ def cup_icon(size=48, ink='#0d0c22'):
     return QIcon(pix)
 
 
+def link_button(text, url):
+    button = QPushButton(text)
+    button.setObjectName('ghost')
+    button.setCursor(Qt.PointingHandCursor)
+    button.setFixedWidth(126)
+    button.setToolTip(url)
+    button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(url)))
+    return button
+
+
 class CoffeeButton(QPushButton):
     """Buy me a coffee: the familiar yellow button with a cup. Its glow is drawn by
     CoffeeGlow around it, not by a graphics effect on the button itself."""
@@ -343,12 +354,12 @@ class AboutPage(QWidget):
         thanks.setFixedWidth(460)
         self.coffee = CoffeeButton()
         self.coffee.setFixedWidth(260)
-        source = QPushButton('Source code on GitHub')
-        source.setObjectName('ghost')
-        source.setCursor(Qt.PointingHandCursor)
-        source.setFixedWidth(260)
-        source.setToolTip(REPO_URL)
-        source.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(REPO_URL)))
+        links = QHBoxLayout()
+        links.setSpacing(8)
+        links.addStretch(1)
+        links.addWidget(link_button('Website', SITE_URL))
+        links.addWidget(link_button('Source code', REPO_URL))
+        links.addStretch(1)
         licence = QLabel('GPL-3.0 licence · Barlow font under the SIL Open Font License · '
                          'Sensors by LibreHardwareMonitor, FPS by Intel PresentMon')
         licence.setObjectName('hint')
@@ -370,7 +381,7 @@ class AboutPage(QWidget):
         col.addWidget(thanks, 0, Qt.AlignHCenter)
         self.coffee_glow = CoffeeGlow(self.coffee)
         col.addWidget(self.coffee_glow, 0, Qt.AlignHCenter)
-        col.addWidget(source, 0, Qt.AlignHCenter)
+        col.addLayout(links)
         col.addSpacing(14)
         col.addWidget(licence, 0, Qt.AlignHCenter)
         outer = QVBoxLayout(self)

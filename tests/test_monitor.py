@@ -461,6 +461,9 @@ class PosterTests(QtTestCase):
             self.assertIn('latest', about.update_status.text())
             about.update_result('error', 'offline', '')
             self.assertIn('offline', about.update_status.text())
+            links = {b.text(): b.toolTip() for b in about.findChildren(type(about.update_button))}
+            self.assertEqual(links['Website'], 'https://danny19862025.github.io/prism-monitor/')
+            self.assertEqual(links['Source code'], 'https://github.com/danny19862025/prism-monitor')
 
     def test_behind_windows_flag(self):
         from PySide6.QtCore import Qt
