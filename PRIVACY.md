@@ -8,7 +8,7 @@ Prism Monitor is a desktop widget that shows your PC's hardware readings. It has
 
 All sensor readings (CPU and GPU load, GPU temperature, memory, disk, network, battery levels and game FPS) are read and shown on your PC only. They are never sent anywhere.
 
-Your settings are saved in a file on your PC. Uninstalling Prism Monitor removes it.
+Your settings are saved in a file on your PC. Uninstalling the Microsoft Store version removes the settings it created.
 
 ## When Prism Monitor goes online
 
