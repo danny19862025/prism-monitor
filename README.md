@@ -30,6 +30,11 @@ Actual unretouched captures of Prism Monitor running in Poster look on desktop a
   <img src="docs/poster-gaming.png" alt="Prism Monitor while gaming: FPS as the big number" width="340">
 </p>
 
+## New in 1.2.1
+
+- **Website link:** the About page now has a **Website** button next to **Source code**, opening [the Prism Monitor site](https://danny19862025.github.io/prism-monitor/).
+- **Update check fix:** copies built from the old prism-light source showed an error on **Check for updates** and linked to the wrong repository. All links and the update check now use this repository. If your About page shows that error, install 1.2.1 from the [latest release](https://github.com/danny19862025/prism-monitor/releases/latest) once, by hand.
+
 ## New in 1.2.0
 
 - **Weather:** current temperature and conditions, today's high and low, and feels-like temperature for your city, at the top or bottom of the widget in °C or °F. Off until you turn it on (**Show weather** in the right-click menu, then enter your city in **Settings → Weather**).
