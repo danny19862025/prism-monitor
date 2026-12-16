@@ -1,19 +1,40 @@
-> 🌐 **[Prism Monitor Website — danny19862025.github.io/prism-monitor](https://danny19862025.github.io/prism-monitor/)**
+<img src="docs/assets/favicon.svg" width="44" height="44" alt="Prism Monitor mark" align="right">
 
 # Prism Monitor
 
-A quiet desktop widget for **Windows 10/11** and **Linux** that shows **game FPS**, **CPU and GPU temperature and load**, **memory**, **disk activity**, **fan speeds**, **controller, keyboard and headset batteries** and, if you like, **the local weather**. It sits on your desktop or over your game, with a tray icon for its options. It only reads sensors and never changes fan speeds or clocks.
+**Live FPS, thermals and fans in one quiet desktop overlay for Windows 10/11 and Linux.**
+
+An always-on-top, open-source desktop widget showing game FPS, CPU and GPU temperature and load, memory, disk activity, motherboard fan speeds, controller, keyboard and headset batteries and optional local weather. Strictly read-only — it never touches fan curves, voltages or clocks, and sends zero telemetry.
+
+[**Website & Live Preview**](https://danny19862025.github.io/prism-monitor/) · [**Download for Windows**](#windows-10--11) · [**Download for Linux**](#linux) · [**User Guide**](docs/GUIDE.md) · [**Issues**](https://github.com/danny19862025/prism-monitor/issues) · [**Buy Me a Coffee**](https://buymeacoffee.com/danny1986)
+
+<p align="center">
+  <a href="https://danny19862025.github.io/prism-monitor/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/website-preview.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/website-preview-light.png">
+      <img src="docs/assets/website-preview.png" alt="Prism Monitor redesigned website with optical telemetry prism and live interactive Poster preview" width="100%">
+    </picture>
+  </a>
+</p>
+
+---
+
+## On your desktop
+
+Actual unretouched captures of Prism Monitor running in Poster look on desktop and while gaming (with FPS automatically replacing CPU temperature as the primary figure):
 
 <p align="center">
   <img src="docs/poster.png" alt="Prism Monitor in the Poster look: CPU temperature as the big number, then system, fans and batteries" width="340">
+  &nbsp;&nbsp;
   <img src="docs/poster-gaming.png" alt="Prism Monitor while gaming: FPS as the big number" width="340">
 </p>
 
 ## New in 1.2.0
 
-- **Weather:** the current temperature and conditions, today's high and low, and the feels-like temperature for your city, at the top or bottom of the widget, in °C or °F. It is off until you turn it on (**Show weather** in the right-click menu, then type your city in **Settings → Weather**).
-- **Disk activity:** a Disk section with how busy the drive is and its read and write speed. Turn it on with **Show disk activity**.
-- **Keep awake keeps the screen on:** before, the PC stayed awake but the screen could still turn off, which looked like Keep awake had stopped. The screen now stays on too, unless you chose otherwise, and the Poster look shows a **KEEP AWAKE** row you can click while it is on.
+- **Weather:** current temperature and conditions, today's high and low, and feels-like temperature for your city, at the top or bottom of the widget in °C or °F. Off until you turn it on (**Show weather** in the right-click menu, then enter your city in **Settings → Weather**).
+- **Disk activity:** a Disk section showing how busy your drives are along with live read and write speeds. Turn it on with **Show disk activity**.
+- **Keep awake keeps the screen on:** the screen now stays awake along with the PC (unless you choose otherwise), and Poster look shows a clickable **KEEP AWAKE** row while active.
 
 ## Download and install
 
@@ -27,15 +48,14 @@ A quiet desktop widget for **Windows 10/11** and **Linux** that shows **game FPS
 
 Prefer no installer? Download **`PrismMonitor-windows.zip`** from the same release, extract it and run `PrismMonitor\PrismMonitor.exe`. Keep the folder together.
 
-**Updating:** run the new installer over the old one. Your settings are kept. **Settings → About → Check for updates** tells you when a new version is out.
-
-**Uninstalling:** **Settings → Apps → Installed apps → Prism Monitor → Uninstall**. Your settings stay in `%APPDATA%\PrismMonitor`.
+- **Updating:** run the new installer over the old one. Your settings are kept. **Settings → About → Check for updates** tells you when a new version is out.
+- **Uninstalling:** **Settings → Apps → Installed apps → Prism Monitor → Uninstall**. Your settings stay in `%APPDATA%\PrismMonitor`.
 
 ### Linux
 
 Tested on Arch Linux with KDE Plasma 6 (Wayland). No administrator rights are needed: all sensors come from the kernel.
 
-**1. Install what it needs** (Python and git; a C compiler and Vulkan tools for game FPS). Pick your distribution:
+**1. Install prerequisites** (Python and git; a C compiler and Vulkan tools for game FPS). Pick your distribution:
 
 ```sh
 # Arch, Manjaro, EndeavourOS, CachyOS
@@ -50,7 +70,7 @@ sudo zypper install git python3 gcc libvulkan1 vulkan-tools
 
 Game FPS also needs your GPU's Vulkan driver. On Arch, add `vulkan-radeon` (AMD), `vulkan-intel` (Intel) or `nvidia-utils` (NVIDIA); on Debian, Ubuntu and Fedora, AMD and Intel use `mesa-vulkan-drivers`. Full per-GPU commands are in the [guide](docs/GUIDE.md#installing-what-fps-needs).
 
-**2. Download and install Prism Monitor:**
+**2. Clone and run the installer:**
 
 ```sh
 git clone https://github.com/danny19862025/prism-monitor.git
@@ -70,36 +90,36 @@ git pull
 ./Install-Linux.sh
 ```
 
-**Desktop widget (KDE Plasma 6 and GNOME 45–49).** On KDE, right-click the desktop → **Add or Manage Widgets** → search **Prism Monitor** and drag it onto the desktop. On GNOME, sign out and back in once, and the widget appears behind your windows. Prism Monitor keeps running in the tray and feeds the widget. **Show widget** in the tray menu brings its own window back.
+**Desktop widget (KDE Plasma 6 and GNOME 45–49):** On KDE, right-click the desktop → **Add or Manage Widgets** → search **Prism Monitor** and drag it onto the desktop. On GNOME, sign out and back in once, and the widget appears behind your windows. Prism Monitor keeps running in the tray and feeds the widget. **Show widget** in the tray menu brings its own window back.
 
 ## Using it
 
 - **Move** it by dragging. **Right-click** the widget or the tray icon for the menu. **Double-click** opens Settings.
 - **Widget position:** *On top of windows* (see it over games), *Normal*, or *Behind windows* (on the desktop like a clock, under every window).
-- **Looks:** *Poster* (no panel, bold Barlow lettering, a big faded number) or *Card* (a dark panel with history graphs). In Poster you can choose the size, a background panel and its opacity, the font, the text colour and the number colour.
+- **Looks:** *Poster* (no panel, bold Barlow lettering, a big primary number) or *Card* (a dark panel with history graphs). In Poster you can choose the size, a background panel and its opacity, the font, the text colour and the number colour.
 - **Big number:** CPU or GPU temperature, replaced by FPS while you play.
 - **Sections:** turn FPS, CPU / GPU / memory, disk activity, fans, batteries and weather on or off from the menu.
-- **Themes:** Dark, Midnight, Light, or System (follows Windows light/dark mode).
-- **Keep awake:** keep the PC and its screen awake for a while, or until a download, render or app finishes, then optionally sleep or shut down. Like `caffeinate` on a Mac.
-- **Weather:** pick your city in **Settings → Weather**, put it at the top or bottom, and choose °C or °F. Hover it for humidity, wind and when it last updated.
+- **Themes:** Dark, Midnight, Light, or System (follows OS light/dark mode).
+- **Keep awake:** keep the PC and its screen awake for a set duration, or until a download, render or app finishes, then optionally sleep or shut down (like `caffeinate` on macOS).
+- **Weather:** pick your city in **Settings → Weather**, place it at the top or bottom, and choose °C or °F. Hover it for humidity, wind and last update time.
 - **Click-through** lets clicks pass to the game underneath. Turn it off from the tray icon.
 
 ## What it reads
 
-| | Windows | Linux |
-|---|---|---|
-| **CPU** | Load from Windows. Temperature, power and measured clocks from the sensor helper (LibreHardwareMonitor) | `/proc`, cpufreq, hwmon (`k10temp`, `coretemp`, `zenpower`), RAPL power |
-| **GPU** | AMD driver (ADL): temperature, hotspot, load, clock, power, fan, VRAM | `amdgpu` driver files: temperature, power, clock, fan, load, VRAM |
-| **Memory and swap** | Windows memory status and page file | `/proc/meminfo` (swap partitions, files and zram) |
-| **Fans** | Motherboard fans through the sensor helper | Kernel hwmon fan inputs (needs a Super I/O driver such as `nct6775` or `it87`) |
-| **Game FPS** | Bundled Intel PresentMon: DirectX, Vulkan and OpenGL games | A small Vulkan layer: Vulkan games, including Proton/DXVK |
-| **Batteries** | PlayStation and Xbox controllers, Bluetooth keyboards, mice and headsets, laptop battery | UPower (controllers, BlueZ devices, Logitech, laptop battery) |
+| Metric | Windows 10 / 11 | Linux (Wayland & X11) |
+| --- | --- | --- |
+| **CPU** | Load from Windows; temperature, power and measured clocks from the sensor helper (LibreHardwareMonitor) | `/proc`, `cpufreq`, hwmon (`k10temp`, `coretemp`, `zenpower`), RAPL power |
+| **GPU** | AMD driver (ADL): temperature, hotspot, load, clock, power, fan, VRAM | `amdgpu` sysfs: temperature, power, clock, fan, load, VRAM |
+| **Memory and swap** | Windows memory status and page file | `/proc/meminfo` (swap partitions, swap files and `zram`) |
+| **Fans** | Motherboard fans through the sensor helper | Kernel hwmon fan inputs (such as `nct6775` or `it87`) |
+| **Game FPS** | Bundled Intel PresentMon (DirectX, Vulkan and OpenGL) | Lightweight native Vulkan layer (including Steam/Proton and DXVK) |
+| **Batteries** | PlayStation and Xbox controllers, Bluetooth keyboards, mice and headsets, laptop battery | `UPower` (controllers, BlueZ devices, Logitech, laptop battery) |
 | **Disk** | Windows performance counters: active time, read and write speed | `/proc/diskstats`: active time, read and write speed |
 | **Weather** (optional) | [Open-Meteo](https://open-meteo.com/), free with no account or key | The same |
 
-Your sensor readings stay on your PC. Prism Monitor only goes online in two cases. It sends one request to GitHub when you click **Check for updates**. If you turn weather on, it sends the city you type to Open-Meteo to find it, then that place's map position every 20 minutes to get the forecast. With weather off, nothing is requested.
+Your sensor readings stay on your PC. Prism Monitor only goes online in two cases: one request to GitHub when you click **Check for updates**, and—if you turn weather on—sending the city you type to Open-Meteo to look it up, then that location's coordinates every 20 minutes for the forecast. With weather off, nothing is requested.
 
-The [guide](docs/GUIDE.md) covers every setting, the sensor helper, FPS details and troubleshooting.
+The [user guide](docs/GUIDE.md) covers every setting, the sensor helper, FPS details and troubleshooting.
 
 ## Build from source
 
@@ -120,6 +140,6 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
 
 ## Support
 
-Prism Monitor is free, with no ads or tracking. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/danny1986). ☕
+Prism Monitor is free, open-source, and has no ads or tracking. If you find it useful, you can [buy me a coffee](https://buymeacoffee.com/danny1986).
 
-Licence: GPL-3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled components.
+Licence: **GPL-3.0**. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled components.
