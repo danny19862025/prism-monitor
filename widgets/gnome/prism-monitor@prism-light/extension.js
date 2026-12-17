@@ -117,7 +117,7 @@ export default class PrismMonitorExtension extends Extension {
             hero.add_child(label(doc.unit, 'prism-unit', `color: ${alpha(accent, 0.95)};`));
         box.add_child(hero);
 
-        // rows: SYSTEM (CPU/GPU, memory, swap), FANS, BATTERIES
+        // rows: KEEP AWAKE, SYSTEM (CPU/GPU, memory, swap), DISK, FANS, BATTERIES, WEATHER
         const rows = new St.BoxLayout({vertical: true, style: 'margin-left: 32px;'});
         for (const group of doc.groups || []) {
             rows.add_child(label(group.caption, 'prism-group', `color: ${accent};`));

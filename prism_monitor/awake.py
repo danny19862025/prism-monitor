@@ -15,6 +15,7 @@ The hold uses SetThreadExecutionState on the GUI thread, so Windows drops it
 automatically if Prism Monitor exits or crashes.
 """
 import os
+import sys
 import time
 from dataclasses import dataclass, field
 
@@ -285,4 +286,4 @@ class KeepAwake(QObject):
             return text
         if self.auto_app:
             return f'Keeping awake while {self.auto_app} runs (automatic rule).'
-        return 'Keep awake is off: Windows sleeps as usual.'
+        return 'Keep awake is off: ' + ('the PC sleeps as usual.' if sys.platform.startswith('linux') else 'Windows sleeps as usual.')

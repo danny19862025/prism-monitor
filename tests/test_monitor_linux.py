@@ -178,7 +178,8 @@ class LinuxPlatformTests(unittest.TestCase):
                     if widget.exists():
                         break
                     time.sleep(0.05)
-                for action in ('section:fans:on', 'hero:gpu', 'section:battery:off'):
+                for action in ('section:fans:on', 'hero:gpu', 'section:disk:on', 'weather:on', 'awake:off',
+                               'section:battery:off'):
                     subprocess.run([sys.executable, '-c', code, '--do', action, '--config', str(config)],
                                    cwd=root, env=env, check=True, timeout=30, capture_output=True)
                 for _ in range(60):     # the running monitor applies and publishes the change
@@ -189,6 +190,9 @@ class LinuxPlatformTests(unittest.TestCase):
                 self.assertEqual(state['hero'], 'gpu')
                 self.assertTrue(state['sections']['fans'])
                 self.assertFalse(state['sections']['battery'])
+                self.assertTrue(state['sections']['disk'])
+                self.assertTrue(state['weather'])
+                self.assertFalse(state['awake'])
             finally:
                 first.terminate()
                 first.wait(10)
@@ -207,6 +211,7 @@ class LinuxPlatformTests(unittest.TestCase):
         self.assertEqual([r['label'] for r in rows], ['MEMORY', 'SWAP'])
         self.assertEqual((rows[0]['color'], rows[1]['color']), (None, '#ffd166'))
         self.assertEqual(doc['groups'][1]['rows'][0]['level'], 0.35)
+        self.assertEqual(rows[0]['key'], 'ram_used')   # the Plasma widget makes awake and weather rows clickable
         with tempfile.TemporaryDirectory() as d:
             target = Path(d) / 'prism-monitor' / 'widget.json'
             out = publish.Publisher(target)

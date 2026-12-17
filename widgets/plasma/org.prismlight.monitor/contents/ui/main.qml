@@ -51,10 +51,14 @@ PlasmoidItem {
             onTriggered: root.run('section:fps:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { text: 'CPU / GPU / memory'; checkable: true; checked: root.sectionOn('system')
             onTriggered: root.run('section:system:' + (checked ? 'on' : 'off')) },
+        PlasmaCore.Action { text: 'Disk activity'; checkable: true; checked: root.sectionOn('disk')
+            onTriggered: root.run('section:disk:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { text: 'Fans'; checkable: true; checked: root.sectionOn('fans')
             onTriggered: root.run('section:fans:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { text: 'Batteries'; checkable: true; checked: root.sectionOn('battery')
             onTriggered: root.run('section:battery:' + (checked ? 'on' : 'off')) },
+        PlasmaCore.Action { text: 'Weather'; checkable: true; checked: !!root.menuState.weather
+            onTriggered: root.run('weather:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { isSeparator: true; text: 'Big number' },
         PlasmaCore.Action { text: 'CPU temperature'; checkable: true; checked: root.menuState.hero !== 'gpu'
             onTriggered: { checked = true; root.run('hero:cpu') } },
@@ -65,6 +69,10 @@ PlasmoidItem {
             onTriggered: root.openSettings('Appearance') },
         PlasmaCore.Action { text: 'Keep awake…'; icon.name: 'system-suspend-inhibit'
             onTriggered: root.openSettings('awake') },
+        PlasmaCore.Action { text: 'Turn off keep awake'; visible: !!root.menuState.awake
+            onTriggered: root.run('awake:off') },
+        PlasmaCore.Action { text: 'Weather settings…'; icon.name: 'weather-few-clouds'
+            onTriggered: root.openSettings('weather') },
         PlasmaCore.Action { text: 'Start when I sign in'; checkable: true; checked: !!root.menuState.launch_at_login
             onTriggered: root.run('login:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { text: 'Prism Monitor Settings…'; icon.name: 'configure'
@@ -275,7 +283,7 @@ PlasmoidItem {
             }
         }
 
-        // rows: SYSTEM (CPU/GPU, memory, swap), FANS, BATTERIES
+        // rows: KEEP AWAKE, SYSTEM (CPU/GPU, memory, swap), DISK, FANS, BATTERIES, WEATHER
         Column {
             id: rows
             x: hero.x
@@ -325,6 +333,12 @@ PlasmoidItem {
                                 color: modelData.color || p.ink
                                 font.family: p.family; font.weight: Font.Bold
                                 font.pixelSize: p.m * 0.34; font.letterSpacing: 0.6
+                            }
+                            MouseArea {     // KEEP AWAKE and WEATHER rows open their Settings tab
+                                anchors.fill: parent
+                                enabled: modelData.key === 'awake' || modelData.key === 'weather'
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.openSettings(modelData.key)
                             }
                             Rectangle {     // battery gauge under the value
                                 visible: modelData.level !== null

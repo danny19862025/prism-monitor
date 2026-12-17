@@ -281,7 +281,7 @@ class PrismMonitor:
         self.set_and_apply('visible', visible)
 
     # Menu commands from the KDE Plasma / GNOME widgets (monitor_main.py --do ACTION).
-    REMOTE_TABS = ('awake', 'Appearance', 'Metrics', 'Behaviour', 'fps', 'sensors', 'about')
+    REMOTE_TABS = ('awake', 'Appearance', 'Metrics', 'weather', 'Behaviour', 'fps', 'sensors', 'about')
 
     def remote(self, action):
         """Apply one widget menu command; returns False for an unknown one."""
@@ -292,6 +292,10 @@ class PrismMonitor:
             self.set_and_apply('poster_hero', parts[1])
         elif parts[0] == 'login' and len(parts) == 2 and parts[1] in ('on', 'off'):
             self.set_and_apply('launch_at_login', parts[1] == 'on')
+        elif parts[0] == 'weather' and len(parts) == 2 and parts[1] in ('on', 'off'):
+            self.toggle_weather(parts[1] == 'on')
+        elif action == 'awake:off':
+            self.awake.stop()
         elif parts[0] == 'settings' and len(parts) <= 2 and (len(parts) == 1 or parts[1] in self.REMOTE_TABS):
             self.show_settings(parts[1] if len(parts) == 2 else None)
         else:
@@ -303,7 +307,8 @@ class PrismMonitor:
         """Checkmarks for the widgets' right-click menu."""
         visible = set(self.settings['visible'])
         return {'sections': {s: bool(visible & set(keys)) for s, keys in SECTIONS.items()},
-                'hero': self.settings['poster_hero'], 'launch_at_login': self.settings['launch_at_login']}
+                'hero': self.settings['poster_hero'], 'launch_at_login': self.settings['launch_at_login'],
+                'weather': self.settings['weather_enabled'], 'awake': self.awake.session is not None}
 
     def check_action(self, text, key):
         action = QAction(text, self.menu, checkable=True)
@@ -595,7 +600,7 @@ class PrismMonitor:
 
     def on_awake_finished(self, message, action):
         if action == 'none':
-            self.tray.showMessage('Keep awake finished', message + ' Windows can sleep again.',
+            self.tray.showMessage('Keep awake finished', message + (' The PC can sleep again.' if LINUX else ' Windows can sleep again.'),
                                   QSystemTrayIcon.Information, 8000)
             return
         if self.countdown is not None:

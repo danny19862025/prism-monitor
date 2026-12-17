@@ -100,7 +100,7 @@ On Linux the readings can be shown by the desktop's own widget system instead of
 1. Run `./Install-Linux.sh`. It installs the Plasma widget `org.prismlight.monitor` with `kpackagetool6`.
 2. Right-click the desktop, choose **Add or Manage Widgets**, search for **Prism Monitor** and drag it onto the desktop. Drag its edges to resize it; the lettering scales with it.
 3. It also fits in a panel, where it shows the big number (CPU temperature, or FPS while gaming).
-4. Right-click it for its menu: **Show** FPS, CPU / GPU / memory, fans and batteries; **Big number** (CPU or GPU temperature); **Colours and fonts…** and **Keep awake…** (open those Settings tabs); **Start when I sign in**; and **Prism Monitor Settings…**. A left click also opens Settings. Size and position belong to Plasma: press and hold the widget, or use **Enter Edit Mode**. The menu runs `monitor_main.py --do ACTION`, which hands the command to the running monitor.
+4. Right-click it for its menu: **Show** FPS, CPU / GPU / memory, disk activity, fans, batteries and weather; **Big number** (CPU or GPU temperature); **Colours and fonts…**, **Keep awake…** and **Weather settings…** (open those Settings tabs); **Turn off keep awake** (while it is on); **Start when I sign in**; and **Prism Monitor Settings…**. A left click opens Settings; a click on the KEEP AWAKE or WEATHER rows opens that tab. The widget shows the same Disk, Weather and Keep awake sections as the Poster look, and so does the GNOME extension. Size and position belong to Plasma: press and hold the widget, or use **Enter Edit Mode**. The menu runs `monitor_main.py --do ACTION`, which hands the command to the running monitor.
 
 **GNOME Shell 45–49**
 

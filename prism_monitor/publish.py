@@ -40,10 +40,11 @@ def document(content, ink, interval, state=None):
         'subline': content.subline, 'caption': content.caption,
         'text': _hex(ink.text), 'accent': _hex(ink.accent),
         'groups': [{'caption': g.caption,
-                    'rows': [{'label': r.label, 'value': r.value, 'color': _hex(r.color), 'level': r.level}
+                    'rows': [{'label': r.label, 'value': r.value, 'color': _hex(r.color), 'level': r.level,
+                              'key': r.key}
                              for r in g.rows]}
                    for g in content.groups],
-        'state': state or {},       # menu checkmarks: sections, hero, launch_at_login
+        'state': state or {},       # menu checkmarks: sections, hero, weather, awake, launch_at_login
     }
 
 
