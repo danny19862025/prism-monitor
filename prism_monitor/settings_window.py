@@ -365,7 +365,8 @@ class SettingsWindow(QWidget):
         cpu_row.addWidget(self.cpu_sensor, 1)
         layout.addLayout(cpu_row)
         layout.addWidget(QLabel('Motherboard fans to show (read by the kernel\'s hwmon driver):' if LINUX
-                                 else 'Motherboard fans: not in the Microsoft Store version (see the Sensors tab).'))
+                                 else 'Motherboard fans: not in the Microsoft Store version (see the Sensors tab). '
+                                      'The GPU fan is under Metrics → GPU → Fan.'))
         self.fan_list = QListWidget()
         self.fan_list.setMaximumHeight(110)
         self.fan_list.itemChanged.connect(self.update_fans)

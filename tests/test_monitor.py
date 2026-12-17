@@ -339,6 +339,7 @@ class PosterTests(QtTestCase):
             self.assertEqual((c.number, c.unit, c.headline, c.caption), ('63', '°C', 'CPU', 'MONITOR'))
             self.assertEqual(c.subline, '35% LOAD')
             self.assertEqual([g.caption for g in c.groups], ['SYSTEM', 'FANS', 'BATTERIES'])
+            self.assertEqual([r.label for r in c.groups[1].rows], ['CPU FAN'])   # GPU fan off by default
             system = {r.label: r for r in c.groups[0].rows}
             self.assertEqual(system['GPU'].value, '92% · 70°C')
             self.assertIsNotNone(system['GPU'].color)                     # 70°C: amber, as on Linux
@@ -355,6 +356,22 @@ class PosterTests(QtTestCase):
             w.settings['poster_hero'] = 'gpu'
             w.relayout()
             self.assertEqual((w.poster.number, w.poster.headline), ('70', 'GPU'))
+
+    def test_gpu_fan_joins_the_fans_section(self):
+        import time
+        from prism_monitor.app import SECTIONS
+        self.assertIn('gpu_fan', SECTIONS['fans'])                         # the menu's "Show fans" switches it too
+        with tempfile.TemporaryDirectory() as d:
+            w = self.widget(d)
+            w.settings['visible'] = w.settings['visible'] + ['gpu_fan']
+            now = time.monotonic()
+            snap = self.snapshot(now)
+            snap.readings['gpu_fan'] = Reading(0, now, 'adl')
+            w.update_snapshot(snap)
+            fans = next(g for g in w.poster.groups if g.caption == 'FANS')
+            self.assertEqual([(r.label, r.value) for r in fans.rows], [('GPU', '0 RPM'), ('CPU FAN', '980 RPM')])
+            text, ok, item = w.value_text('gpu_fan', now)
+            self.assertIn('0 rpm is normal', w.hint('gpu_fan', item, ok))
 
     def test_fps_takes_the_hero_while_gaming(self):
         import time

@@ -57,7 +57,7 @@ def paint_icon(p, accent, awake=False):
 
 # Menu sections and the metrics each one switches, as in the Linux app's menu.
 SECTIONS = {'fps': ('fps', 'frametime'), 'system': ('cpu_temp', 'cpu_util', 'gpu_temp', 'gpu_util', 'ram_used', 'swap_used'),
-            'disk': ('disk_active', 'disk_read', 'disk_write'), 'fans': ('fans',), 'battery': ('battery',)}
+            'disk': ('disk_active', 'disk_read', 'disk_write'), 'fans': ('fans', 'gpu_fan'), 'battery': ('battery',)}
 SIZES = {'Small': 0.8, 'Medium': 1.0, 'Large': 1.25}
 LAYERS = (('top', 'On top of windows (see it over games)'), ('normal', 'Normal'),
           ('behind', 'Behind windows (on the desktop, like a clock)'))

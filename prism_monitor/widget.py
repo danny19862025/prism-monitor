@@ -55,7 +55,9 @@ HINTS = {
     'cpu_temp': 'CPU temperature is not in the Microsoft Store version: it needs a sensor helper with '
                 'administrator rights, which Store apps cannot use. See Settings → Sensors.',
     'cpu_power': 'CPU package power is not in the Microsoft Store version (it needs administrator rights).',
-    'fans': 'Motherboard fan speeds are not in the Microsoft Store version (they need administrator rights).',
+    'fans': 'Motherboard fan speeds are not in the Microsoft Store version (they need administrator rights). '
+            'The graphics card fan is shown when the AMD driver reports it.',
+    'gpu_fan': 'No graphics card fan reported. The Microsoft Store version reads it from the AMD driver only.',
     'fps': 'No presenting game found. Focus the game, or pick its process in Settings → Game FPS.',
     'frametime': 'Frame time comes from the same PresentMon capture as FPS.',
     'swap_used': 'No swap space is configured (no swap partition, swap file or zram; on Windows, no page file).',
@@ -456,6 +458,9 @@ class MonitorWidget(QWidget):
         if disk:
             c.groups.append(P.Group('DISK', disk))
         fans = []
+        text, _ = fresh('gpu_fan')
+        if text:
+            fans.append(P.Row('GPU', text.upper(), key='gpu_fan'))
         for fid, label in self.visible_fans():
             text, _ = fresh('fan:' + fid)
             if text:
@@ -708,6 +713,8 @@ class MonitorWidget(QWidget):
                 extra += '\nChoose the sensor in Settings → Metrics.'
             if key == 'cpu_clock' and item.source == 'pdh':
                 extra = '\nEstimated like Task Manager (base clock × processor performance).'
+            if key == 'gpu_fan' and not item.value:
+                extra = '\nMany graphics cards stop their fans when idle, so 0 rpm is normal.'
             if key in ('fps', 'frametime') and snap and snap.info.get('fps_app'):
                 extra += f"\nProcess: {snap.info['fps_app']}"
             return f'Source: {src}{extra}'
