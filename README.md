@@ -10,11 +10,7 @@ An always-on-top, open-source desktop widget showing game FPS, CPU and GPU tempe
 
 <p align="center">
   <a href="https://danny19862025.github.io/prism-monitor/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/website-preview.png">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/website-preview-light.png">
-      <img src="docs/assets/website-preview.png" alt="Prism Monitor redesigned website with optical telemetry prism and live interactive Poster preview" width="100%">
-    </picture>
+    <img src="docs/assets/website-preview.png" alt="Prism Monitor website: serif headline above a prism splitting one beam into FPS, CPU, GPU and fan readings" width="100%">
   </a>
 </p>
 
