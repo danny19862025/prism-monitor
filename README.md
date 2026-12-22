@@ -41,6 +41,13 @@ Actual unretouched captures of Prism Monitor running in Poster look on desktop a
 
 ### Windows 10 / 11
 
+| Download | CPU temperature, CPU power and motherboard fans | Updates |
+| --- | --- | --- |
+| [**Installer (.exe)**](https://github.com/danny19862025/prism-monitor/releases/latest) | Yes, with the sensor helper | Run the new installer |
+| [**Microsoft Store**](https://apps.microsoft.com/detail/9pfvprr5q4ld) | No, Store apps can't run as administrator | Automatic |
+
+To install the full version:
+
 1. Download **`PrismMonitor-Setup-<version>.exe`** from the [latest release](https://github.com/danny19862025/prism-monitor/releases/latest).
 2. Run it. It installs for your account only, with no administrator prompt (choose *all users* in the first dialog if you want that).
    The installer is not code-signed, so Windows SmartScreen may warn. Check the SHA-256 listed in the release, then choose **More info → Run anyway**.
