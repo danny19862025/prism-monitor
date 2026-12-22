@@ -508,6 +508,8 @@
     .win-downloads { display: grid; grid-template-columns: 2fr 1fr 1fr; margin-bottom: 36px; }
     .ms-logo { width: 16px; height: 16px; flex: none; }
     .dl-note { max-width: 52ch; font-size: 0.92rem; color: var(--soft); }
+    .dl-note { line-height: 1.75; }
+    .dl-note mark { padding: 0.18em 0.4em; background: #ffe45c; color: var(--ink); font-weight: 500; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     .close-top .dl-note { margin: 18px 0 0; }
     .dl-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 28px; }
     @media (min-width: 821px) { .dl-card { padding-right: 20px; } .dl-card + .dl-card { padding-left: 6px; } }
@@ -639,7 +641,7 @@
               <a class="btn btn-line" href="https://apps.microsoft.com/detail/9pfvprr5q4ld" target="_blank" rel="noreferrer"><svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true" focusable="false"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>Microsoft Store</a>
               <a class="btn btn-line" href="#install" data-select-install="linux">Install on Linux</a>
             </div>
-            <p class="dl-note">The Microsoft Store version can’t show CPU temperature or motherboard fan speeds. If you want those, get the .exe.</p>
+            <p class="dl-note"><mark>The Microsoft Store version can’t show CPU temperature or motherboard fan speeds. If you want those, get the .exe.</mark></p>
             <div class="hero-meta"><a class="link is-on" href="https://github.com/danny19862025/prism-monitor/releases/tag/v1.2.1" target="_blank" rel="noreferrer">Version 1.2.1</a><span>GPL-3.0</span><span>No tracking</span></div>
           </div>
         </div>
@@ -1158,7 +1160,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
       <div>
         <p>A 21 MB installer on Windows 10 and 11, or one setup script on Linux. No account needed.</p>
         <div class="actions"><a class="btn" href="https://github.com/danny19862025/prism-monitor/releases/download/v1.2.1/PrismMonitor-Setup-1.2.1.exe">Download .exe</a><a class="btn btn-line" href="https://apps.microsoft.com/detail/9pfvprr5q4ld" target="_blank" rel="noreferrer"><svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true" focusable="false"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>Microsoft Store</a><a class="btn btn-line" href="#install" data-select-install="linux">Install on Linux</a></div>
-        <p class="dl-note">The Microsoft Store version can’t show CPU temperature or motherboard fan speeds. If you want those, get the .exe.</p>
+        <p class="dl-note"><mark>The Microsoft Store version can’t show CPU temperature or motherboard fan speeds. If you want those, get the .exe.</mark></p>
       </div>
     </div>
     <div class="grid foot">
