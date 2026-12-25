@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism Monitor : FPS, températures et ventilateurs sur votre bureau</title>
+  <meta name="description" content="Un widget de bureau open source pour Windows et Linux : FPS du jeu en direct, températures CPU et GPU, ventilateurs, mémoire et batteries Bluetooth. Lecture seule, zéro télémétrie." />
+  <meta name="theme-color" content="#0b0d0f" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&family=Barlow:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://danny19862025.github.io/prism-monitor/fr/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/prism-monitor/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/prism-monitor/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/prism-monitor/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/prism-monitor/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/prism-monitor/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/prism-monitor/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/prism-monitor/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/prism-monitor/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/prism-monitor/">
+  <!-- /hreflang -->
+  <style>
+    /* ==========================================================================
+       1. PAGE TOKENS — ink, paper and the amber bar from the Prism mark
+       ========================================================================== */
+    :root {
+      --ink: #0b0d0f;
+      --ink-2: #13161a;
+      --paper: #e9eae5;
+      --paper-2: #dcded7;
+      --amber: #e5b352;
+      --bronze: #76510f;
+
+      --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-body: "Inter Tight", "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; /* commands and widget values only */
+      --font-poster: "Barlow", "Inter Tight", sans-serif; /* the app's own face, only inside the widget */
+
+      --ease: cubic-bezier(0.7, 0, 0.2, 1);
+      --pad: clamp(16px, 2.4vw, 36px);
+      --cell: clamp(12px, 1.3vw, 20px);
+      --hdr: 68px;
+      --space: clamp(88px, 11vw, 176px);
+      --r: 2px;
+    }
+    [data-tone] { background-color: var(--bgc); color: var(--fg); }
+    [data-tone="ink"] {
+      --bgc: var(--ink); --fg: #ecede8; --soft: rgba(236, 237, 232, 0.64);
+      --rule: rgba(236, 237, 232, 0.11); --line: rgba(236, 237, 232, 0.3); --acc: var(--amber); --fill: var(--ink-2);
+    }
+    [data-tone="paper"], [data-tone="stone"] {
+      --bgc: var(--paper); --fg: #0b0d0f; --soft: rgba(11, 13, 15, 0.68);
+      --rule: rgba(11, 13, 15, 0.13); --line: rgba(11, 13, 15, 0.36); --acc: var(--bronze); --fill: rgba(11, 13, 15, 0.06);
+    }
+    [data-tone="stone"] { --bgc: var(--paper-2); }
+    [data-tone="amber"] {
+      --bgc: var(--amber); --fg: #0b0d0f; --soft: rgba(11, 13, 15, 0.74);
+      --rule: rgba(11, 13, 15, 0.17); --line: rgba(11, 13, 15, 0.4); --acc: #0b0d0f; --fill: rgba(11, 13, 15, 0.08);
+    }
+
+    /* ==========================================================================
+       2. WIDGET PALETTES — the app's themes, scoped to the preview stage
+       ========================================================================== */
+    [data-theme="midnight"] {
+      --bg-deep: #050506;
+      --bg: #09090b;
+      --bg-card: #111113;
+      --bg-raised: #1a1a1d;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #8b8b94;
+      --accent: #79c8f7;
+      --accent-surface: rgba(121, 200, 247, 0.10);
+      --btn-primary-bg: #f4f4f5;
+      --btn-primary-text: #09090b;
+      --good: #4cc38a;
+      --warn: #e5b352;
+      --hot: #f0656a;
+      --code-bg: #050506;
+      --code-text: #e4e4e7;
+      --code-muted: #8b8b94;
+      --stage-canvas-bg: #070708;
+      --prism-beam: #f4f4f5;
+      --prism-c1: #d9edf8;
+      --prism-c2: #79c8f7;
+      --prism-c3: #5b8ec9;
+      --prism-c4: #e5b352;
+      --prism-glass: #9a9aa6;
+      --lift: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+      color-scheme: dark;
+    }
+    [data-theme="graphite"] {
+      --bg-deep: #0f0f10; --bg: #141415; --bg-card: #19191b; --bg-raised: #232325;
+      --border: rgba(237, 237, 237, 0.08); --border-hover: rgba(237, 237, 237, 0.16);
+      --text: #ededed; --text-secondary: #a5a5ab; --text-muted: #8f8f96;
+      --accent: #8dc8ee; --accent-surface: rgba(141, 200, 238, 0.10);
+      --btn-primary-bg: #ededed; --btn-primary-text: #141415;
+      --good: #4cc38a; --warn: #e5b352; --hot: #f0656a;
+      --code-bg: #0f0f10; --code-text: #e2e2e5; --code-muted: #8f8f96; --stage-canvas-bg: #101012;
+      --prism-beam: #ededed; --prism-c1: #d8dee6; --prism-c2: #8dc8ee; --prism-c3: #7f8794; --prism-c4: #e5b352; --prism-glass: #9a9aa2;
+      --lift: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+      color-scheme: dark;
+    }
+    [data-theme="nord"] {
+      --bg-deep: #1b2029; --bg: #222731; --bg-card: #29303d; --bg-raised: #333b4b;
+      --border: rgba(236, 239, 244, 0.09); --border-hover: rgba(236, 239, 244, 0.18);
+      --text: #eceff4; --text-secondary: #b8c2d2; --text-muted: #9faac0;
+      --accent: #88c0d0; --accent-surface: rgba(136, 192, 208, 0.12);
+      --btn-primary-bg: #eceff4; --btn-primary-text: #222731;
+      --good: #a3be8c; --warn: #ebcb8b; --hot: #e8929b;
+      --code-bg: #1b2029; --code-text: #e5e9f0; --code-muted: #9faac0; --stage-canvas-bg: #1d222b;
+      --prism-beam: #eceff4; --prism-c1: #d8dee9; --prism-c2: #88c0d0; --prism-c3: #81a1c1; --prism-c4: #ebcb8b; --prism-glass: #98a6be;
+      --lift: 0 24px 48px -24px rgba(10, 12, 18, 0.7);
+      color-scheme: dark;
+    }
+    [data-theme="dracula"] {
+      --bg-deep: #13141c; --bg: #181922; --bg-card: #20222e; --bg-raised: #292c3b;
+      --border: rgba(244, 244, 239, 0.08); --border-hover: rgba(244, 244, 239, 0.16);
+      --text: #f4f4ef; --text-secondary: #b4b8ce; --text-muted: #979eb9;
+      --accent: #b89bf2; --accent-surface: rgba(184, 155, 242, 0.12);
+      --btn-primary-bg: #f4f4ef; --btn-primary-text: #181922;
+      --good: #58d68d; --warn: #e5d87e; --hot: #f27979;
+      --code-bg: #13141c; --code-text: #ececf0; --code-muted: #979eb9; --stage-canvas-bg: #14151e;
+      --prism-beam: #f4f4ef; --prism-c1: #d8ddf2; --prism-c2: #b89bf2; --prism-c3: #8be9fd; --prism-c4: #e5d87e; --prism-glass: #959bb8;
+      --lift: 0 24px 48px -24px rgba(6, 6, 10, 0.75);
+      color-scheme: dark;
+    }
+    [data-theme="rose-pine"] {
+      --bg-deep: #13111c; --bg: #191724; --bg-card: #201d2e; --bg-raised: #2a263b;
+      --border: rgba(224, 222, 244, 0.08); --border-hover: rgba(224, 222, 244, 0.16);
+      --text: #e0def4; --text-secondary: #aba6c4; --text-muted: #9b95b8;
+      --accent: #ebbcba; --accent-surface: rgba(235, 188, 186, 0.11);
+      --btn-primary-bg: #e0def4; --btn-primary-text: #191724;
+      --good: #9ccfd8; --warn: #f6c177; --hot: #f07c9d;
+      --code-bg: #13111c; --code-text: #e0def4; --code-muted: #9b95b8; --stage-canvas-bg: #14121e;
+      --prism-beam: #e0def4; --prism-c1: #e0def4; --prism-c2: #ebbcba; --prism-c3: #9ccfd8; --prism-c4: #f6c177; --prism-glass: #9690b2;
+      --lift: 0 24px 48px -24px rgba(6, 5, 10, 0.75);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --bg-deep: #ececef; --bg: #f6f6f7; --bg-card: #ffffff; --bg-raised: #f0f0f2;
+      --border: rgba(9, 9, 11, 0.09); --border-hover: rgba(9, 9, 11, 0.18);
+      --text: #09090b; --text-secondary: #52525b; --text-muted: #5f5f68;
+      --accent: #0369a1; --accent-surface: rgba(3, 105, 161, 0.08);
+      --btn-primary-bg: #09090b; --btn-primary-text: #ffffff;
+      --good: #147437; --warn: #a14a07; --hot: #c81e1e;
+      --code-bg: #111113; --code-text: #e4e4e7; --code-muted: #a1a1aa; --stage-canvas-bg: #f0f0f2;
+      --prism-beam: #27272a; --prism-c1: #3f3f46; --prism-c2: #0369a1; --prism-c3: #3b6ea5; --prism-c4: #a14a07; --prism-glass: #52525b;
+      --lift: 0 20px 40px -24px rgba(9, 9, 11, 0.18);
+      color-scheme: light;
+    }
+
+    /* ==========================================================================
+       3. BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--hdr); -webkit-text-size-adjust: 100%; background: var(--ink); }
+    body {
+      margin: 0; background: var(--ink); color: #ecede8;
+      font: 400 16px/1.5 var(--font-body);
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    main:focus { outline: none; }
+    h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    canvas, img, svg { display: block; }
+    code { font-family: var(--font-mono); font-size: 0.88em; }
+    h1, h2, h3, .serif { font-family: var(--font-display); font-weight: 400; }
+    h2 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); line-height: 0.98; letter-spacing: -0.02em; }
+    h3 { font-size: clamp(1.7rem, 2.5vw, 2.3rem); line-height: 1.06; letter-spacing: -0.012em; }
+    em { font-style: italic; color: var(--acc); }
+    strong { font-weight: 500; }
+    :focus-visible { outline: 2px solid var(--acc, var(--amber)); outline-offset: 3px; }
+    ::selection { background: var(--amber); color: var(--ink); }
+    .icon { width: 16px; height: 16px; flex: none; }
+    .soft { color: var(--soft); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--amber); color: var(--ink); }
+    .skip-link:focus { top: 12px; }
+
+    /* The ruled sheet every section sits on */
+    .sheet { position: relative; isolation: isolate; overflow-x: clip; padding: var(--space) var(--pad); }
+    .rules { position: absolute; inset: 0 var(--pad); z-index: -1; display: grid; grid-template-columns: repeat(4, 1fr); pointer-events: none; }
+    .rules i { background: linear-gradient(var(--rule), var(--rule)) 0 0 / 1px 100% no-repeat; transform-origin: 50% 0; }
+    .rules i:last-child { background: linear-gradient(var(--rule), var(--rule)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--rule), var(--rule)) 100% 0 / 1px 100% no-repeat; }
+    .rules.open i:nth-child(3) { visibility: hidden; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid > * { padding-inline: var(--cell); min-width: 0; }
+    .head { align-items: end; row-gap: 28px; margin-bottom: clamp(48px, 6vw, 96px); }
+    .head h2 { grid-column: 1 / 4; }
+    .head p { grid-column: 4; color: var(--soft); max-width: 34ch; }
+
+    /* A heading line that rises out of its own baseline */
+    .ln { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+    .ln > span { display: block; }
+
+    /* ==========================================================================
+       4. HEADER
+       ========================================================================== */
+    .hdr { position: fixed; inset: 0 0 auto; z-index: 50; border-bottom: 1px solid var(--rule); }
+    .hdr-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--hdr); margin-inline: var(--pad); border-inline: 1px solid var(--rule); }
+    .brand { display: flex; align-items: center; gap: 10px; padding-inline: var(--cell); font: 400 1.6rem/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
+    .nav-links { grid-column: 2 / 4; display: flex; align-items: center; gap: clamp(18px, 2.2vw, 34px); padding-inline: var(--cell); border-left: 1px solid var(--rule); font-size: 0.92rem; }
+    .hdr-side { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px solid var(--rule); font-size: 0.92rem; }
+    .hdr-side a { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: var(--cell); white-space: nowrap; transition: color 400ms var(--ease); }
+    .hdr-side a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ecede8; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 400ms var(--ease); }
+    .hdr-cta { background: var(--amber); color: var(--ink); }
+    .nav-stars { color: var(--soft); font-variant-numeric: tabular-nums; transition: color 400ms var(--ease); }
+    .menu-btn { display: none; }
+    .sheet-menu { display: none; }
+
+    .link { padding-bottom: 0.16em; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 450ms var(--ease); }
+    .link.is-on, .link[aria-current] { background-size: 100% 1px; }
+
+    /* ==========================================================================
+       5. BUTTONS
+       ========================================================================== */
+    .btn {
+      --b: var(--amber); --f: var(--ink); --hb: #ecede8; --hf: var(--ink);
+      position: relative; isolation: isolate; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      min-height: 48px; padding: 0 20px; border-radius: var(--r);
+      background: var(--b); color: var(--f); font-weight: 500; white-space: nowrap;
+      transition: color 450ms var(--ease);
+    }
+    .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hb); transform: scaleX(0); transform-origin: 0 50%; transition: transform 450ms var(--ease); }
+    .btn-line { --b: transparent; --f: var(--fg); --hb: var(--fg); --hf: var(--bgc); box-shadow: inset 0 0 0 1px var(--line); }
+    @media (hover: hover) {
+      .btn:hover { color: var(--hf); }
+      .btn:hover::before { transform: scaleX(1); }
+      .link:hover { background-size: 100% 1px; }
+      .hdr-side a:hover { color: var(--ink); }
+      .hdr-side a:hover::before { transform: scaleY(1); }
+      .hdr-side a:hover .nav-stars { color: var(--ink); }
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* ==========================================================================
+       6. HERO
+       ========================================================================== */
+    .hero { padding: calc(var(--hdr) + clamp(20px, 3.4svh, 44px)) var(--pad) 0; min-height: 100svh; display: flex; flex-direction: column; }
+    .hero h1 { padding-inline: var(--cell); font-size: clamp(2.9rem, min(8.7vw, 17svh), 11rem); line-height: 0.94; letter-spacing: -0.03em; margin-left: -0.03em; }
+    .hero-grid { flex: 1; margin-top: clamp(24px, 4svh, 52px); border-top: 1px solid var(--rule); }
+    .hero-copy { grid-column: 1 / 3; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding-block: 24px clamp(24px, 3.4svh, 40px); }
+    .hero-copy .lead { font-size: clamp(1.12rem, 1.45vw, 1.4rem); line-height: 1.42; letter-spacing: -0.008em; max-width: 36ch; }
+    .hero-foot { display: flex; flex-direction: column; gap: 20px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.92rem; color: var(--soft); }
+    .hero-view { grid-column: 3 / 5; padding: 0 !important; display: flex; flex-direction: column; min-height: 380px; }
+    .prism { position: relative; flex: 1; min-height: 260px; background: var(--ink); overflow: hidden; margin-left: 1px; }
+    .prism canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .prism-bar { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--cell) 12px; font-size: 0.82rem; color: var(--soft); }
+    .readouts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+    .readouts > div { padding: 14px var(--cell) 18px; min-width: 0; }
+    .readouts > div + div { border-left: 1px solid var(--rule); }
+    .readouts dt { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--soft); white-space: nowrap; }
+    .readouts dt::before { content: ""; width: 3px; height: 11px; background: var(--k); }
+    .readouts dd { margin-top: 6px; font: 400 clamp(1.7rem, 2.7vw, 2.7rem)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow: hidden; }
+    .readouts dd span { display: inline-block; }
+
+    .live-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; color: var(--fg); font-size: 0.86rem; }
+    .live-toggle .link { color: var(--soft); background-size: 100% 1px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #4cc38a; }
+    .live-toggle[aria-pressed="true"] .status-dot { background: var(--soft); }
+
+    /* Page-load entrance: plain CSS so it never waits on a script */
+    @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+    @keyframes settle { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes ruledown { from { transform: scaleY(0); } to { transform: none; } }
+    .hero h1 .ln > span { animation: rise 1100ms var(--ease) both; }
+    .hero h1 .ln + .ln > span { animation-delay: 110ms; }
+    .hero .rules i { animation: ruledown 1300ms var(--ease) both; }
+    .hero .rules i:nth-child(2) { animation-delay: 80ms; }
+    .hero .rules i:nth-child(3) { animation-delay: 160ms; }
+    .hero .rules i:nth-child(4) { animation-delay: 240ms; }
+    .hero-copy > *, .readouts { animation: settle 800ms var(--ease) 620ms both; }
+    .hero-copy > * + * { animation-delay: 740ms; }
+
+    /* Sensor sources */
+    .sources { padding-block: 0; border-block: 1px solid var(--rule); }
+    .sources li { padding-block: 20px; font: 400 1.35rem/1.1 var(--font-display); }
+    .sources li:nth-child(-n + 4) { border-bottom: 1px solid var(--rule); }
+    .sources li span { display: block; margin-top: 4px; font: 400 0.86rem/1.35 var(--font-body); color: var(--soft); }
+
+    /* ==========================================================================
+       7. LIVE WIDGET
+       ========================================================================== */
+    .bench { border-block: 1px solid var(--rule); }
+    .bench-top { border-bottom: 1px solid var(--rule); }
+    .bench-foot .live-toggle { padding-inline: var(--cell); }
+    .tabs { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); }
+    .showcase-tab, .install-tab {
+      position: relative; min-height: 56px; padding-inline: var(--cell); text-align: left; color: var(--soft);
+      transition: color 350ms var(--ease);
+    }
+    .showcase-tab::after, .install-tab::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: 0 50%; transition: transform 450ms var(--ease); }
+    .showcase-tab:hover, .install-tab:hover, .showcase-tab.active, .install-tab.active { color: var(--fg); }
+    .showcase-tab.active::after, .install-tab.active::after { transform: scaleX(1); }
+    .showcase-pane { display: none; }
+    .showcase-pane.active { display: grid; grid-template-columns: 1fr 1fr; }
+    .showcase-pane.active .poster-frame, .showcase-pane.active .card-preview, .showcase-pane.active .shot-card { animation: settle 650ms var(--ease) both; }
+    .showcase-pane.active .showcase-copy > * { animation: settle 650ms var(--ease) 90ms both; }
+    .desktop-canvas {
+      position: relative; min-height: 600px; padding: 32px 20px; margin-left: 1px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: var(--stage-canvas-bg); color: var(--text);
+      transition: background-color 500ms var(--ease);
+    }
+    .showcase-copy { padding: clamp(32px, 4vw, 64px) var(--cell); align-self: end; }
+    .showcase-copy h3 { font-size: clamp(2rem, 3.2vw, 3.1rem); max-width: 15ch; line-height: 1; }
+    .showcase-copy p { margin: 20px 0 28px; max-width: 46ch; color: var(--soft); }
+    .spec-list li { padding: 13px 0; border-top: 1px solid var(--rule); color: var(--soft); max-width: 58ch; }
+    .spec-list strong { color: var(--fg); }
+
+    /* Poster look — mirrors docs/poster.png */
+    .poster-frame {
+      width: 100%; max-width: 336px;
+      display: grid; grid-template-columns: 20px 1fr; gap: 12px;
+      padding: 20px 24px 20px 16px;
+      border-radius: 10px;
+      background-color: var(--bg-card);
+      box-shadow: inset 0 0 0 1px var(--border), var(--lift);
+    }
+    .poster-rail {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.24em;
+      color: var(--text-muted); text-align: right; align-self: start;
+      user-select: none;
+    }
+    .poster-body { min-width: 0; }
+    .poster-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .poster-metric-col { display: flex; flex-direction: column; gap: 4px; }
+    .poster-metric-name { font-family: var(--font-poster); font-size: 24px; line-height: 1; font-weight: 600; }
+    .poster-metric-sub { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .poster-big-readout {
+      display: inline-flex; align-items: flex-start; gap: 2px;
+      font-family: var(--font-poster); font-variant-numeric: tabular-nums;
+      color: var(--accent); line-height: 0.88;
+    }
+    .poster-big-value { font-size: 64px; font-weight: 600; letter-spacing: -0.03em; }
+    .poster-big-unit { font-size: 20px; font-weight: 500; margin-top: 4px; }
+    .poster-rule { position: relative; height: 2px; margin-bottom: 16px; border-radius: 2px; overflow: hidden; background-color: var(--border); }
+    .poster-rule-fill {
+      position: absolute; inset: 0 auto 0 0; width: 38%;
+      background-color: var(--accent); border-radius: 2px;
+      transition: width 600ms var(--ease);
+    }
+    .poster-group + .poster-group { margin-top: 12px; }
+    .poster-group[hidden] { display: none; }
+    .poster-group-label { font-family: var(--font-mono); font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+    .poster-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 13px; }
+    .poster-key { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poster-val { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+    .poster-val.is-warn { color: var(--warn); }
+    .poster-val.is-hot { color: var(--hot); }
+    .poster-batt-val { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .poster-batt-track { width: 44px; height: 2px; border-radius: 2px; overflow: hidden; background-color: var(--border); }
+    .poster-batt-fill { height: 100%; border-radius: 2px; background-color: var(--text-secondary); }
+    .poster-batt-fill.is-warn { background-color: var(--warn); }
+    .poster-batt-fill.is-hot { background-color: var(--hot); }
+    .canvas-caption { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .poster-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    .poster-toggle {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 30px; padding: 0 12px;
+      border-radius: var(--r);
+      background-color: var(--bg-card);
+      box-shadow: inset 0 0 0 1px var(--border);
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--text-secondary);
+      transition: color 200ms var(--ease), box-shadow 200ms var(--ease), background-color 200ms var(--ease);
+    }
+    .poster-toggle:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--border-hover); }
+    .poster-toggle[aria-pressed="true"] { color: var(--text); background-color: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--border-hover); }
+    .poster-toggle-dot { width: 6px; height: 6px; border-radius: 50%; background-color: var(--border-hover); transition: background-color 200ms var(--ease); }
+    .poster-toggle[aria-pressed="true"] .poster-toggle-dot { background-color: var(--accent); }
+    .poster-awake-btn {
+      width: 100%; margin-top: 12px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-radius: 6px;
+      background-color: var(--bg-raised);
+      box-shadow: inset 0 0 0 1px var(--border);
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--text);
+      transition: box-shadow 200ms var(--ease);
+    }
+    .poster-awake-btn:hover { box-shadow: inset 0 0 0 1px var(--border-hover); }
+    .poster-awake-btn[hidden] { display: none; }
+    .poster-awake-tag { color: var(--accent); letter-spacing: 0.06em; }
+
+    /* Card look */
+    .card-preview {
+      font-family: var(--font-body);
+      width: 100%; max-width: 400px;
+      padding: 20px;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      box-shadow: inset 0 0 0 1px var(--border), var(--lift);
+    }
+    .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .chart-title { font-size: 13px; font-weight: 500; }
+    .chart-legend { display: inline-flex; gap: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 12px; height: 2px; border-radius: 2px; }
+    .legend-swatch-dashed { background: repeating-linear-gradient(90deg, var(--text-muted) 0 4px, transparent 4px 7px); }
+    .thermal-svg { display: block; width: 100%; height: auto; }
+    .thermal-svg circle, .thermal-svg line { transition: cx 400ms var(--ease), cy 400ms var(--ease), x1 400ms var(--ease), x2 400ms var(--ease); }
+    .chart-scrub-row { display: flex; gap: 4px; margin: 12px 0 14px; }
+    .chart-scrub-btn {
+      flex: 1; height: 28px;
+      border-radius: var(--r);
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--text-muted);
+      box-shadow: inset 0 0 0 1px var(--border);
+      transition: color 200ms var(--ease), background-color 200ms var(--ease);
+    }
+    .chart-scrub-btn:hover { color: var(--text); }
+    .chart-scrub-btn[aria-pressed="true"] { color: var(--text); background-color: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--border-hover); }
+    .card-ledger { box-shadow: inset 0 1px 0 var(--border); padding-top: 8px; }
+    .card-ledger-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+    .card-ledger-row span:first-child { color: var(--text-secondary); }
+    .card-ledger-row span:last-child { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    @keyframes trace { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px -4px -4px 0); } }
+    .showcase-pane.active .thermal-svg path { animation: trace 1300ms var(--ease) 200ms both; }
+
+    #sim-fps-meta { font-size: 11px; letter-spacing: -0.03em; white-space: nowrap; }
+    .shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 32px var(--cell); align-self: center; }
+    .shot-card img { width: 100%; height: auto; }
+    .shot-caption { margin-top: 12px; font-size: 0.9rem; color: var(--soft); }
+    .bench-foot { display: grid; grid-template-columns: 1fr 3fr; align-items: center; border-top: 1px solid var(--rule); }
+    .theme-bar { display: grid; grid-template-columns: repeat(6, 1fr); }
+    .theme-chip { display: flex; align-items: center; gap: 9px; min-height: 52px; padding-inline: var(--cell); font-size: 0.92rem; color: var(--soft); white-space: nowrap; transition: color 350ms var(--ease), background-color 350ms var(--ease); }
+    .theme-chip:hover { color: var(--fg); }
+    .theme-chip.active { color: var(--fg); background: var(--ink-2); }
+    .swatch { width: 10px; height: 10px; border-radius: var(--r); }
+
+    /* ==========================================================================
+       8. DESKTOP → GAME HANDOFF
+       ========================================================================== */
+    .ho { position: relative; isolation: isolate; min-height: 88svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: calc(var(--hdr) + 40px) var(--pad) 40px; overflow: hidden; }
+    .ho h2 { padding-inline: var(--cell); max-width: 13ch; }
+    .ho-base { align-items: end; }
+    .ho-fig { grid-column: 1 / 4; font: 400 clamp(8rem, min(31vw, 52svh), 34rem)/0.74 var(--font-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ho-fig small { font-size: 0.24em; letter-spacing: -0.02em; margin-left: 0.18em; }
+    .ho-base p { grid-column: 4; color: var(--soft); }
+    .scrub .handoff { height: 260svh; }
+    .scrub .ho-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .scrub .ho { position: absolute; inset: 0; min-height: 0; }
+
+    /* ==========================================================================
+       9. FOOTPRINT
+       ========================================================================== */
+    .facts { row-gap: 40px; margin-bottom: clamp(64px, 8vw, 120px); }
+    .fact dd { font: 400 clamp(3.2rem, 6.4vw, 6.2rem)/0.9 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fact dd small { font-size: 0.42em; letter-spacing: -0.01em; margin-left: 0.12em; }
+    .fact { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 16px; }
+    .fact dt { color: var(--soft); max-width: 27ch; }
+    .bar-row { align-items: center; padding-block: 22px; border-top: 1px solid var(--rule); }
+    .bar-row:last-of-type { border-bottom: 1px solid var(--rule); }
+    .bar-name { font: 400 1.5rem/1.1 var(--font-display); }
+    .bar-name span { display: block; margin-top: 4px; font: 400 0.9rem/1.3 var(--font-body); color: var(--soft); }
+    .bar-cell { grid-column: 2 / 4; }
+    .bar { height: 14px; background: var(--line); transform-origin: 0 50%; }
+    .is-lead .bar { background: var(--fg); }
+    .bar-val { font-variant-numeric: tabular-nums; }
+    .bar-note { margin-top: 18px; padding-inline: var(--cell); font-size: 0.92rem; color: var(--soft); }
+
+    /* ==========================================================================
+       10. LEDGER ROWS — features and other apps share one component
+       ========================================================================== */
+    .row { position: relative; isolation: isolate; align-items: start; padding-block: clamp(22px, 2.3vw, 34px); }
+    .row::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); transform: scaleX(var(--draw, 1)); transform-origin: 0 50%; }
+    .row::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fill); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 450ms var(--ease); }
+    @media (hover: hover) { .row:hover::after { transform: scaleY(1); } }
+    .row h3 em { font-size: 0.62em; margin-left: 0.4em; white-space: nowrap; }
+    .row p { grid-column: 2 / 4; max-width: 60ch; }
+    .row .meta { grid-column: 4; font-size: 0.92rem; color: var(--soft); }
+    .app-links { display: flex; gap: 20px; margin-top: 8px; color: var(--fg); }
+    .app-links .link { background-size: 100% 1px; }
+
+    /* ==========================================================================
+       11. SENSORS
+       ========================================================================== */
+    .sensor-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .sensor-table th, .sensor-table td { padding: 20px var(--cell); text-align: left; vertical-align: top; border-top: 1px solid var(--rule); }
+    .sensor-table th { font-weight: 500; border-top: 0; }
+    .sensor-table th:nth-child(-n + 2) { width: 25%; }
+    .sensor-table td { color: var(--soft); }
+    .sensor-table td:first-child { font: 400 1.5rem/1.1 var(--font-display); color: var(--fg); }
+    .sensor-table code { color: var(--fg); }
+    .sensor-table tr:last-child td { border-bottom: 1px solid var(--rule); }
+
+    /* ==========================================================================
+       12. INSTALL
+       ========================================================================== */
+    .install-header { display: grid; grid-template-columns: 3fr 1fr; border-block: 1px solid var(--rule); }
+    .release-link { display: flex; align-items: center; padding-inline: var(--cell); }
+    .install-panel { display: none; padding: clamp(28px, 3.4vw, 52px) var(--cell) 0; }
+    .install-panel.active { display: block; animation: settle 550ms var(--ease) both; }
+    .step-label { margin-bottom: 16px; max-width: 72ch; color: var(--soft); }
+    .step-label strong { display: block; font: 400 1.6rem/1.2 var(--font-display); color: var(--fg); }
+    .distro-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .distro-btn { min-height: 38px; padding-inline: 14px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--rule); font-size: 0.92rem; color: var(--soft); transition: color 300ms var(--ease), background-color 300ms var(--ease); }
+    .distro-btn:hover { color: var(--fg); }
+    .distro-btn.active { background: var(--fg); color: var(--bgc); }
+    .code-box { display: flex; align-items: stretch; margin-bottom: 36px; border-radius: var(--r); background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); }
+    .code-box pre { flex: 1; min-width: 0; margin: 0; padding: 20px; overflow-x: auto; font: 400 0.9rem/1.7 var(--font-mono); }
+    .code-box code { font-size: 1em; }
+    .code-comment { color: var(--soft); }
+    .copy-btn { flex: none; min-width: 84px; border-left: 1px solid var(--rule); font-size: 0.92rem; transition: color 300ms var(--ease), background-color 300ms var(--ease); }
+    .copy-btn:hover, .copy-btn.copied { background: var(--amber); color: var(--ink); }
+    .install-note { color: var(--soft); max-width: 76ch; }
+    .win-downloads { display: grid; grid-template-columns: 2fr 1fr 1fr; margin-bottom: 36px; }
+    .ms-logo { width: 16px; height: 16px; flex: none; }
+    .dl-note { max-width: 52ch; font-size: 0.92rem; color: var(--soft); }
+    .dl-note { line-height: 1.75; }
+    .dl-note mark { padding: 0.18em 0.4em; background: #ffe45c; color: var(--ink); font-weight: 500; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .close-top .dl-note { margin: 18px 0 0; }
+    .dl-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 28px; }
+    @media (min-width: 821px) { .dl-card { padding-right: 20px; } .dl-card + .dl-card { padding-left: 6px; } }
+    .dl-card p { margin-top: 12px; color: var(--soft); max-width: 42ch; }
+
+    /* ==========================================================================
+       13. CLOSE
+       ========================================================================== */
+    .close { padding-bottom: 0; }
+    .close-top { align-items: end; row-gap: 36px; margin-bottom: clamp(72px, 9vw, 140px); }
+    .close-top h2 { grid-column: 1 / 4; font-size: clamp(3rem, 7.4vw, 7.6rem); line-height: 0.94; }
+    .close-top > div { grid-column: 4; }
+    .close-top p { color: var(--soft); margin-bottom: 24px; }
+    .close-top .actions { flex-direction: column; }
+    .foot { row-gap: 36px; padding-block: 32px 48px; border-top: 1px solid var(--rule); }
+    .foot nav { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+    .foot p { color: var(--soft); max-width: 30ch; }
+    .wordmark { padding-inline: var(--cell); font: 400 19.2vw/0.8 var(--font-display); letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; height: 0.86em; margin-left: -0.02em; }
+    .wordmark span { display: block; }
+
+    /* ==========================================================================
+       14. SMALLER SCREENS
+       ========================================================================== */
+    @media (max-width: 1100px) {
+      .hdr-in { grid-template-columns: auto 1fr auto; }
+      .nav-links { grid-column: auto; }
+      .hdr-side { grid-template-columns: auto auto; }
+      .theme-bar { grid-template-columns: repeat(3, 1fr); }
+      .showcase-tab { font-size: 0.94rem; }
+    }
+    @media (max-width: 820px) {
+      :root { --hdr: 60px; }
+      .hdr-in { grid-template-columns: 1fr auto auto; border-inline: 0; margin-right: 0; }
+      .brand { padding-left: 0; }
+      .nav-links, .hdr-side a:not(.hdr-cta) { display: none; }
+      .hdr-side { grid-template-columns: auto; border-left: 0; }
+      .menu-btn { display: grid; place-items: center; width: 60px; }
+      .menu-btn i { grid-area: 1 / 1; width: 20px; height: 1.5px; background: currentColor; transform: translateY(-3.5px); transition: transform 400ms var(--ease); }
+      .menu-btn i + i { transform: translateY(3.5px); }
+      .menu-btn[aria-expanded="true"] i { transform: rotate(45deg); }
+      .menu-btn[aria-expanded="true"] i + i { transform: rotate(-45deg); }
+      .sheet-menu {
+        display: flex; flex-direction: column; position: fixed; inset: var(--hdr) 0 0; z-index: 49; padding: 12px var(--pad) 32px; overflow-y: auto;
+        visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path 550ms var(--ease), visibility 0s 550ms;
+      }
+      .sheet-menu.open { visibility: visible; clip-path: inset(0); transition: clip-path 550ms var(--ease), visibility 0s; }
+      .sheet-menu a { padding: 14px 0; border-bottom: 1px solid var(--rule); font: 400 2.3rem/1.1 var(--font-display); }
+
+      .rules { grid-template-columns: 1fr 1fr; }
+      .rules i:nth-child(n + 3) { display: none; }
+      .rules i:nth-child(2) { background: linear-gradient(var(--rule), var(--rule)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--rule), var(--rule)) 100% 0 / 1px 100% no-repeat; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .head > *, .head h2, .head p, .hero-copy, .hero-view, .ho-fig, .ho-base p, .bar-cell, .row > *, .row p, .row .meta, .close-top > *, .close-top h2, .close-top > div { grid-column: 1 / -1; }
+      .hero { min-height: 0; }
+      .hero h1 { font-size: clamp(2.2rem, 11.4vw, 6rem); }
+      .hero-view { min-height: 0; border-top: 1px solid var(--rule); }
+      .prism { flex: none; height: 300px; }
+      .readouts { grid-template-columns: 1fr 1fr; }
+      .readouts > div:nth-child(3) { border-left: 0; }
+      .readouts > div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+      .sources li { border-bottom: 1px solid var(--rule); }
+      .sources li:nth-child(n + 7) { border-bottom: 0; }
+      .bench-foot, .install-header { grid-template-columns: 1fr; }
+      .bench-foot .live-toggle { min-height: 52px; border-bottom: 1px solid var(--rule); }
+      .showcase-tabs { grid-template-columns: 1fr 1fr; }
+      .showcase-pane.active { grid-template-columns: minmax(0, 1fr); }
+      .desktop-canvas { min-height: 0; padding: 28px 12px; }
+      .install-tab { font-size: 0.92rem; }
+      .release-link { min-height: 52px; border-top: 1px solid var(--rule); }
+      .win-downloads { grid-template-columns: 1fr; gap: 36px; }
+      .row { row-gap: 14px; }
+      .bar-row { row-gap: 14px; }
+      .bar-row > * { grid-column: 1 / -1; }
+      .code-box { flex-direction: column; }
+      .copy-btn { min-height: 46px; border-left: 0; border-top: 1px solid var(--rule); }
+      .close-top .actions { flex-direction: row; }
+
+      .sensor-table, .sensor-table tbody, .sensor-table tr, .sensor-table td { display: block; }
+      .sensor-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .sensor-table tr { padding: 20px 0; border-top: 1px solid var(--rule); }
+      .sensor-table td, .sensor-table tr:last-child td { border: 0; padding-block: 6px; }
+      .sensor-table td:nth-child(2):not([colspan])::before { content: "Windows"; display: block; color: var(--fg); }
+      .sensor-table td:nth-child(3)::before { content: "Linux"; display: block; color: var(--fg); }
+    }
+    @media (max-width: 420px) {
+      .actions .btn { width: 100%; }
+      .theme-bar { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+  <div class="sr-only" aria-live="polite" id="sr-status"></div>
+
+  <header class="hdr" data-tone="ink">
+    <div class="hdr-in">
+      <a href="#main-content" class="brand" aria-label="Prism Monitor, retour en haut">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="11" width="2.75" height="7" fill="#5b8ec9"/><rect x="6.4" y="7" width="2.75" height="11" fill="#79c8f7"/><rect x="10.8" y="3" width="2.75" height="15" fill="#ecede8"/><rect x="15.2" y="8.5" width="2.75" height="9.5" fill="#e5b352"/></svg> Prism Monitor
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale"><a class="link" href="#performance">Empreinte</a><a class="link" href="#features">Fonctions</a><a class="link" href="#sensors">Capteurs</a><a class="link" href="#install">Installer</a></nav>
+      <div class="hdr-side">
+        <a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noreferrer">GitHub <span class="nav-stars"><span id="gh-stars">4</span> étoiles</span></a>
+        <a class="hdr-cta" href="#install">Télécharger</a>
+      </div>
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Français"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Français</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr" aria-current="true">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <button class="menu-btn" type="button" id="mobile-menu-btn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-nav"><i></i><i></i></button>
+    </div>
+  </header>
+  <nav class="sheet-menu" id="mobile-nav" data-tone="ink" aria-label="Navigation mobile">
+    <a href="#performance">Empreinte</a><a href="#features">Fonctions</a><a href="#sensors">Capteurs</a><a href="#install">Installer</a><a href="#more-apps">Autres applis</a><a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noreferrer">GitHub</a>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- HERO -->
+    <section class="sheet hero" data-tone="ink">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1><span class="ln"><span>FPS, chaleur, ventilateurs</span></span><span class="ln"><span>dans un widget <em>discret</em></span></span></h1>
+      <div class="grid hero-grid">
+        <div class="hero-copy">
+          <p class="lead">Un widget de bureau open source pour Windows et Linux. Il lit les FPS du jeu, les températures CPU et GPU, l’activité du disque, les ventilateurs et les batteries sans fil, et ne modifie jamais rien.</p>
+          <div class="hero-foot">
+            <div class="actions">
+              <a class="btn" href="https://github.com/danny19862025/prism-monitor/releases/download/v1.2.1/PrismMonitor-Setup-1.2.1.exe">Télécharger .exe</a>
+              <a class="btn btn-line" href="https://apps.microsoft.com/detail/9pfvprr5q4ld" target="_blank" rel="noreferrer"><svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true" focusable="false"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>Microsoft Store</a>
+              <a class="btn btn-line" href="#install" data-select-install="linux">Installer sous Linux</a>
+            </div>
+            <p class="dl-note"><mark>La version Microsoft Store ne peut pas afficher la température du CPU ni les ventilateurs de la carte mère. Si vous les voulez, prenez le .exe.</mark></p>
+            <div class="hero-meta"><a class="link is-on" href="https://github.com/danny19862025/prism-monitor/releases/tag/v1.2.1" target="_blank" rel="noreferrer">Version 1.2.1</a><span>GPL-3.0</span><span>Aucun pistage</span></div>
+          </div>
+        </div>
+        <div class="hero-view">
+          <div class="prism"><canvas id="prism-canvas" aria-hidden="true"></canvas><div class="prism-bar"><button class="live-toggle" type="button" aria-pressed="false"><span class="status-dot" aria-hidden="true"></span><span data-live-label>Valeurs simulées</span><span class="link" data-live-action>Pause</span></button></div></div>
+          <dl class="readouts" aria-label="Valeurs simulées des capteurs">
+            <div style="--k:#d9edf8"><dt>FPS</dt><dd><span id="opt-fps">144</span></dd></div>
+            <div style="--k:#79c8f7"><dt>CPU °C</dt><dd><span id="opt-cpu">54°</span></dd></div>
+            <div style="--k:#5b8ec9"><dt>GPU °C</dt><dd><span id="opt-gpu">70°</span></dd></div>
+            <div style="--k:#e5b352"><dt>Ventilateur (tr/min)</dt><dd><span id="opt-fan">1120</span></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet sources" data-tone="ink" aria-label="Sources des capteurs">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <ul class="grid"><li>PresentMon<span>FPS du jeu sous Windows</span></li><li>Couche Vulkan<span>FPS du jeu sous Linux</span></li><li>LibreHardwareMonitor<span>Capteurs CPU et ventilateurs sous Windows</span></li><li>hwmon<span>Températures et ventilateurs sous Linux</span></li><li>RAPL<span>Consommation du CPU</span></li><li>amdgpu<span>Cartes AMD sous Linux</span></li><li>UPower et BlueZ<span>Batteries sans fil</span></li><li>Open-Meteo<span>Météo, seulement si vous l’activez</span></li></ul>
+    </section>
+
+    <!-- LIVE WIDGET -->
+    <section class="sheet" id="widget" data-tone="ink">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2><span class="ln"><span>Le widget,</span></span><span class="ln"><span><em>en marche</em></span></span></h2><p>Changez d’apparence, de palette et de sections ici avant d’installer. Les valeurs sont simulées.</p></div>
+      <div class="bench">
+        <div class="bench-top">
+          <div class="tabs showcase-tabs" role="tablist" aria-label="Vues du widget"><button class="showcase-tab active" role="tab" id="tab-poster" aria-controls="pane-poster" aria-selected="true" tabindex="0" data-tab="poster">Apparence Poster</button><button class="showcase-tab" role="tab" id="tab-gaming" aria-controls="pane-gaming" aria-selected="false" tabindex="-1" data-tab="gaming">FPS en jeu</button><button class="showcase-tab" role="tab" id="tab-card" aria-controls="pane-card" aria-selected="false" tabindex="-1" data-tab="card">Carte et graphiques</button><button class="showcase-tab" role="tab" id="tab-screenshots" aria-controls="pane-screenshots" aria-selected="false" tabindex="-1" data-tab="screenshots">Captures</button></div>
+        </div>
+        <div class="showcase-stage" id="widget-stage" data-theme="midnight">
+          <div class="showcase-pane active" role="tabpanel" id="pane-poster" aria-labelledby="tab-poster" tabindex="0" data-pane="poster"><div class="desktop-canvas" translate="no">
+                <div class="poster-frame">
+                  <div class="poster-rail" aria-hidden="true">MONITOR</div>
+                  <div class="poster-body">
+                    <div class="poster-top">
+                      <div class="poster-metric-col">
+                        <span class="poster-metric-name">CPU</span>
+                        <span class="poster-metric-sub" id="sim-cpu-meta">24% load · 62 W</span>
+                      </div>
+                      <div class="poster-big-readout">
+                        <span class="poster-big-value" id="sim-cpu-temp">54</span>
+                        <span class="poster-big-unit">°C</span>
+                      </div>
+                    </div>
+                    <div class="poster-rule" aria-hidden="true">
+                      <div class="poster-rule-fill" id="sim-cpu-bar" style="width: 34%"></div>
+                    </div>
+
+                    <div class="poster-group">
+                      <div class="poster-group-label">System</div>
+                      <div class="poster-row">
+                        <span class="poster-key">GPU</span>
+                        <span class="poster-val is-warn" id="sim-gpu">92% · 70°C</span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">Memory</span>
+                        <span class="poster-val" id="sim-ram">14.6 / 32 GB</span>
+                      </div>
+                    </div>
+
+                    <div class="poster-group">
+                      <div class="poster-group-label">Fans</div>
+                      <div class="poster-row">
+                        <span class="poster-key">CPU fan</span>
+                        <span class="poster-val" id="sim-cpu-fan">1120 RPM</span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">Case fan 1</span>
+                        <span class="poster-val">860 RPM</span>
+                      </div>
+                    </div>
+
+                    <div class="poster-group" id="poster-sec-disk">
+                      <div class="poster-group-label">Disk</div>
+                      <div class="poster-row">
+                        <span class="poster-key">Active 6%</span>
+                        <span class="poster-val">R 48 · W 3 MB/s</span>
+                      </div>
+                    </div>
+
+                    <div class="poster-group">
+                      <div class="poster-group-label">Batteries</div>
+                      <div class="poster-row">
+                        <span class="poster-key">MX Master 3S</span>
+                        <span class="poster-batt-val">
+                          <span class="poster-val is-hot">12%</span>
+                          <span class="poster-batt-track"><span class="poster-batt-fill is-hot" style="width: 12%"></span></span>
+                        </span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">WH-1000XM5</span>
+                        <span class="poster-batt-val">
+                          <span class="poster-val">80%</span>
+                          <span class="poster-batt-track"><span class="poster-batt-fill" style="width: 80%"></span></span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="poster-group" id="poster-sec-weather">
+                      <div class="poster-group-label">Weather</div>
+                      <div class="poster-row">
+                        <span class="poster-key">Partly cloudy</span>
+                        <span class="poster-val">18° · H 21° L 12°</span>
+                      </div>
+                    </div>
+
+                    <button class="poster-awake-btn" type="button" id="poster-sec-awake" hidden aria-label="Turn off Keep Awake preview">
+                      <span class="poster-awake-tag">KEEP AWAKE</span>
+                      <span>PC + screen · 2h</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="poster-controls" role="group" aria-label="Toggle Poster v1.2 sections">
+                  <button class="poster-toggle" type="button" data-poster-toggle="disk" aria-pressed="true"><span class="poster-toggle-dot" aria-hidden="true"></span>Disk</button>
+                  <button class="poster-toggle" type="button" data-poster-toggle="weather" aria-pressed="true"><span class="poster-toggle-dot" aria-hidden="true"></span>Weather</button>
+                  <button class="poster-toggle" type="button" data-poster-toggle="awake" aria-pressed="false"><span class="poster-toggle-dot" aria-hidden="true"></span>Keep Awake</button>
+                </div>
+              </div><div class="showcase-copy">
+                <h3>Une typographie qui se fond dans votre bureau</h3>
+                <p>Des chiffres Barlow sans cadre mettent la température CPU ou GPU en avant, ou restent discrets derrière vos fenêtres, sur le fond d’écran, comme une horloge.</p>
+                <ul class="spec-list">
+                  <li>
+                    <span>Taille, police, couleur du texte, couleur du chiffre et opacité réglables</span>
+                  </li>
+                  <li>
+                    <span>Trois modes : <strong>On top</strong>, <strong>Normal</strong> ou <strong>Behind windows</strong></span>
+                  </li>
+                  <li>
+                    <span>Widgets natifs pour <strong>KDE Plasma 6</strong> et <strong>GNOME 45–49</strong></span>
+                  </li>
+                  <li>
+                    <span>Nouveau en 1.2 : <strong>météo locale</strong> en option et section d’activité <strong>Disk</strong></span>
+                  </li>
+                </ul>
+              </div></div>
+          <div class="showcase-pane" role="tabpanel" id="pane-gaming" aria-labelledby="tab-gaming" tabindex="0" data-pane="gaming"><div class="desktop-canvas" translate="no">
+                <div class="poster-frame">
+                  <div class="poster-rail" aria-hidden="true">GAMING</div>
+                  <div class="poster-body">
+                    <div class="poster-top">
+                      <div class="poster-metric-col">
+                        <span class="poster-metric-name">FPS</span>
+                        <span class="poster-metric-sub" id="sim-fps-meta">Cyberpunk 2077 · 6.9 ms</span>
+                      </div>
+                      <div class="poster-big-readout">
+                        <span class="poster-big-value" id="sim-fps-val">144</span>
+                      </div>
+                    </div>
+                    <div class="poster-rule" aria-hidden="true">
+                      <div class="poster-rule-fill" style="width: 72%"></div>
+                    </div>
+
+                    <div class="poster-group">
+                      <div class="poster-group-label">System</div>
+                      <div class="poster-row">
+                        <span class="poster-key">CPU</span>
+                        <span class="poster-val" id="sim-game-cpu">47% · 64°C</span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">GPU</span>
+                        <span class="poster-val is-warn" id="sim-game-gpu">96% · 70°C</span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">VRAM</span>
+                        <span class="poster-val">11.4 / 16.0 GB</span>
+                      </div>
+                    </div>
+
+                    <div class="poster-group">
+                      <div class="poster-group-label">Batteries</div>
+                      <div class="poster-row">
+                        <span class="poster-key">DualSense</span>
+                        <span class="poster-batt-val">
+                          <span class="poster-val">84%</span>
+                          <span class="poster-batt-track"><span class="poster-batt-fill" style="width: 84%"></span></span>
+                        </span>
+                      </div>
+                      <div class="poster-row">
+                        <span class="poster-key">Xbox Wireless</span>
+                        <span class="poster-batt-val">
+                          <span class="poster-val is-warn">35%</span>
+                          <span class="poster-batt-track"><span class="poster-batt-fill is-warn" style="width: 35%"></span></span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <span class="canvas-caption">Click-through enabled · PresentMon / Vulkan layer</span>
+              </div><div class="showcase-copy">
+                <h3>Les FPS prennent la place dès qu’un jeu démarre</h3>
+                <p>Aucune option de lancement Steam, aucun réglage RivaTuner. En jeu, le chiffre principal passe de la température aux FPS et les clics vont droit au jeu.</p>
+                <ul class="spec-list">
+                  <li>
+                    <span><strong>Windows :</strong> Intel PresentMon intégré pour DirectX, Vulkan et OpenGL</span>
+                  </li>
+                  <li>
+                    <span><strong>Linux :</strong> couche Vulkan native et légère, automatique avec Steam/Proton et DXVK</span>
+                  </li>
+                  <li>
+                    <span>Activez le clic traversant ou chaque section depuis l’icône de notification</span>
+                  </li>
+                </ul>
+              </div></div>
+          <div class="showcase-pane" role="tabpanel" id="pane-card" aria-labelledby="tab-card" tabindex="0" data-pane="card"><div class="desktop-canvas" translate="no">
+                <div class="card-preview">
+                  <div class="chart-head">
+                    <span class="chart-title">Thermal history <span class="mono" style="color:var(--text-muted); font-weight:400; margin-left:6px" id="chart-time-readout">Now</span></span>
+                    <div class="chart-legend">
+                      <span class="legend-item"><span class="legend-swatch" style="background-color: var(--accent)"></span>CPU <span id="sim-chart-cpu">54°C</span></span>
+                      <span class="legend-item"><span class="legend-swatch legend-swatch-dashed"></span>GPU <span id="sim-chart-gpu">48°C</span></span>
+                    </div>
+                  </div>
+
+                  <svg class="thermal-svg" viewBox="0 0 340 136" fill="none" role="img" aria-label="60-second CPU solid line and GPU dashed line temperature history">
+                    <title>CPU and GPU thermal history over the past 60 seconds</title>
+                    <!-- Muted horizontal scale grid -->
+                    <line x1="34" y1="16" x2="336" y2="16" stroke="var(--border)" stroke-width="1" />
+                    <line x1="34" y1="68" x2="336" y2="68" stroke="var(--border)" stroke-width="1" />
+                    <line x1="34" y1="120" x2="336" y2="120" stroke="var(--border)" stroke-width="1" />
+                    <text x="0" y="20" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">80°</text>
+                    <text x="0" y="72" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">55°</text>
+                    <text x="0" y="124" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">30°</text>
+
+                    <!-- Vertical inspection crosshair -->
+                    <line id="chart-crosshair" x1="336" y1="16" x2="336" y2="120" stroke="var(--border-hover)" stroke-width="1" stroke-dasharray="2 3" />
+
+                    <!-- Secondary GPU curve (dashed line so series never rely on color alone) -->
+                    <path d="M 34 94 C 66 92, 82 88, 114 90 C 146 92, 166 84, 198 85 C 230 86, 252 80, 284 82 C 306 83, 322 81, 336 82" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round" />
+
+                    <!-- Primary CPU curve (solid accent line leads) -->
+                    <path d="M 34 80 C 66 76, 82 84, 114 68 C 146 52, 166 64, 198 54 C 230 44, 252 62, 284 66 C 306 69, 322 65, 336 70" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+                    <circle id="chart-dot-gpu" cx="336" cy="82" r="2.75" fill="var(--text-muted)" />
+                    <circle id="chart-dot-cpu" cx="336" cy="70" r="3.5" fill="var(--accent)" />
+                  </svg>
+
+                  <div class="chart-scrub-row" role="group" aria-label="Inspect thermal sample time">
+                    <button class="chart-scrub-btn" type="button" data-sample="0" aria-pressed="false">-60s</button>
+                    <button class="chart-scrub-btn" type="button" data-sample="1" aria-pressed="false">-45s</button>
+                    <button class="chart-scrub-btn" type="button" data-sample="2" aria-pressed="false">-30s</button>
+                    <button class="chart-scrub-btn" type="button" data-sample="3" aria-pressed="false">-15s</button>
+                    <button class="chart-scrub-btn" type="button" data-sample="4" aria-pressed="true">Now</button>
+                  </div>
+
+                  <div class="card-ledger">
+                    <div class="card-ledger-row">
+                      <span>Memory</span>
+                      <span>14.6 / 32 GB</span>
+                    </div>
+                    <div class="card-ledger-row">
+                      <span>Swap / zram</span>
+                      <span>0.4 GB</span>
+                    </div>
+                    <div class="card-ledger-row">
+                      <span>CPU fan</span>
+                      <span id="sim-card-fan">1120 RPM</span>
+                    </div>
+                  </div>
+                </div>
+              </div><div class="showcase-copy">
+                <h3>L’historique thermique pour voir les tendances</h3>
+                <p>Passez à l’apparence Card depuis le menu contextuel : un panneau sombre avec graphiques en direct du CPU, du GPU, de la mémoire et des ventilateurs, utile pour repérer les pics pendant une longue compilation ou un rendu.</p>
+                <ul class="spec-list">
+                  <li>
+                    <span>Double-cliquez sur le widget pour ouvrir les réglages</span>
+                  </li>
+                  <li>
+                    <span>Affichez ou masquez séparément FPS, CPU/GPU/RAM, swap/zram, ventilateurs et batteries</span>
+                  </li>
+                </ul>
+              </div></div>
+          <div class="showcase-pane" role="tabpanel" id="pane-screenshots" aria-labelledby="tab-screenshots" tabindex="0" data-pane="screenshots"><div class="shot-grid">
+              <figure class="shot-card"><img src="../poster.png" width="371" height="452" alt="Prism Monitor en apparence Poster : température CPU, GPU, mémoire, ventilateurs et batteries" loading="lazy" /><figcaption class="shot-caption">Sur le bureau</figcaption></figure>
+              <figure class="shot-card"><img src="../poster-gaming.png" width="373" height="472" alt="Prism Monitor en jeu, avec les FPS comme chiffre principal" loading="lazy" /><figcaption class="shot-caption">En jeu</figcaption></figure>
+            </div><div class="showcase-copy"><h3>Des captures de l’application même</h3><p>Captures non retouchées de Prism Monitor en Poster. Glissez-le n’importe où et choisissez sa couche.</p><a class="btn btn-line" href="https://github.com/danny19862025/prism-monitor/blob/main/docs/GUIDE.md" target="_blank" rel="noreferrer">Lire le guide</a></div></div>
+        </div>
+        <div class="bench-foot"><button class="live-toggle" type="button" aria-pressed="false"><span class="status-dot" aria-hidden="true"></span><span data-live-label>Valeurs simulées</span><span class="link" data-live-action>Pause</span></button><div class="theme-bar" role="group" aria-label="Choix du thème de l’aperçu">
+              <button class="theme-chip active" type="button" data-set-theme="midnight" aria-pressed="true"><span class="swatch" style="background-color:#79c8f7" aria-hidden="true"></span>Midnight</button>
+              <button class="theme-chip" type="button" data-set-theme="graphite" aria-pressed="false"><span class="swatch" style="background-color:#85858b" aria-hidden="true"></span>Graphite</button>
+              <button class="theme-chip" type="button" data-set-theme="nord" aria-pressed="false"><span class="swatch" style="background-color:#88c0d0" aria-hidden="true"></span>Nord</button>
+              <button class="theme-chip" type="button" data-set-theme="dracula" aria-pressed="false"><span class="swatch" style="background-color:#b89bf2" aria-hidden="true"></span>Dracula</button>
+              <button class="theme-chip" type="button" data-set-theme="rose-pine" aria-pressed="false"><span class="swatch" style="background-color:#ebbcba" aria-hidden="true"></span>Rosé Pine</button>
+              <button class="theme-chip" type="button" data-set-theme="light" aria-pressed="false"><span class="swatch" style="background-color:#f5f7fa" aria-hidden="true"></span>Light</button>
+            </div></div>
+      </div>
+    </section>
+
+    <!-- HANDOFF -->
+    <section class="handoff" aria-label="Comment le chiffre principal change au lancement d’un jeu">
+      <div class="ho-pin">
+        <div class="ho ho-desk" data-tone="ink">
+          <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <h2>À votre bureau, le grand chiffre est la <em>température</em></h2>
+          <div class="grid ho-base"><div class="ho-fig"><span id="ho-desk-num">54</span><small>°C</small></div><p>CPU ou GPU, au choix. Il peut flotter au-dessus ou rester derrière vos fenêtres, sur le fond d’écran.</p></div>
+        </div>
+        <div class="ho ho-game" data-tone="amber">
+          <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <h2>Lancez un jeu et il devient les <em>FPS</em></h2>
+          <div class="grid ho-base"><div class="ho-fig"><span id="ho-game-num">144</span><small>fps</small></div><p>Ni option de lancement ni RivaTuner. Les clics vont droit au jeu.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTPRINT -->
+    <section class="sheet" id="performance" data-tone="paper">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2><span class="ln"><span>Léger même quand</span></span><span class="ln"><span>la machine <em>travaille</em></span></span></h2><p>Qt natif, interfaces directes du noyau et une petite couche Vulkan en C. Pas de moteur de navigateur, pas de serveur web en arrière-plan.</p></div>
+      <dl class="grid facts">
+        <div class="fact"><dt>Paquets de télémétrie envoyés. Connexion uniquement pour les mises à jour, ou la météo si vous l’activez.</dt><dd>0</dd></div>
+        <div class="fact"><dt>Installateur Windows, tout compris. Le ZIP portable fait 27 Mo.</dt><dd><span data-count="21">21</span><small>MB</small></dd></div>
+        <div class="fact"><dt>Mémoire au repos, avec moins de 0,5 % de CPU.</dt><dd><span data-count="42">42</span><small>MB</small></dd></div>
+        <div class="fact"><dt>Courbes, tensions ou fréquences modifiées. Les capteurs sont en lecture seule et Linux les lit sans sudo.</dt><dd>0</dd></div>
+      </dl>
+      <div class="bars">
+        <div class="grid bar-row is-lead"><div class="bar-name">Prism Monitor<span>Qt avec capteurs du noyau ou PresentMon</span></div><div class="bar-cell"><div class="bar" style="width:8.1%"></div></div><div class="bar-val">~42 Mo, moins de 0,5 % de CPU</div></div>
+        <div class="grid bar-row"><div class="bar-name">Tableau de bord Electron<span>Chromium et Node</span></div><div class="bar-cell"><div class="bar" style="width:65.4%"></div></div><div class="bar-val">~340 Mo, 2–4 % de CPU</div></div>
+        <div class="grid bar-row"><div class="bar-name">Suite du fabricant<span>Services et WebView</span></div><div class="bar-cell"><div class="bar" style="width:100%"></div></div><div class="bar-val">~520 Mo, 3–7 % de CPU</div></div>
+      </div>
+      <p class="bar-note">Mémoire typique au repos, comparée à des suites Electron et constructeur représentatives.</p>
+
+    </section>
+
+    <!-- FEATURES -->
+    <section class="sheet" id="features" data-tone="ink">
+      <div class="rules open" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2><span class="ln"><span>Pour le code,</span></span><span class="ln"><span>le rendu et le <em>jeu</em></span></span></h2><p>Neuf modules. Affichez ceux que vous voulez, masquez le reste.</p></div>
+      <div class="rows">
+        
+        <article class="grid row"><h3>FPS sans réglage</h3><p>Utilise Intel PresentMon sous Windows pour DirectX, Vulkan et OpenGL, et sous Linux une petite couche Vulkan native qui capte seule les jeux Steam/Proton et DXVK, avec clic traversant.</p><div class="meta">DirectX 11/12 · Vulkan · OpenGL · Steam/Proton</div></article>
+        <article class="grid row"><h3>Apparences Poster et Card</h3><p>Passez de la typographie Barlow sans cadre à grand chiffre au panneau Card compact avec graphiques en direct et opacité réglable.</p><div class="meta">Poster · Card + graphiques · Opacité au choix</div></article>
+        <article class="grid row"><h3>Capteurs matériels et ventilateurs</h3><p>Lit charge CPU, température, fréquences mesurées et puissance RAPL ; température, point chaud, VRAM et puissance du GPU ; RAM, fichier d’échange, swap et zram ; et régime des ventilateurs.</p><div class="meta">k10temp · coretemp · amdgpu · hwmon</div></article>
+        <article class="grid row"><h3>Batteries des manettes et Bluetooth</h3><p>Suit manettes PlayStation et Xbox, claviers, souris et casques Bluetooth, périphériques Logitech et batterie du portable au même endroit.</p><div class="meta">DualSense 85 % · Clavier BT 28 %</div></article>
+        <article class="grid row"><h3>Couches et widgets de bureau</h3><p>Flotte au-dessus des jeux, se comporte en fenêtre normale ou reste derrière les fenêtres sur le fond d’écran, avec des widgets natifs pour KDE Plasma 6 et GNOME 45–49.</p><div class="meta">Plasma 6 · GNOME 45–49 · Wayland &amp; X11</div></article>
+        <article class="grid row"><h3>Keep Awake et thèmes</h3><p>Keep Awake, façon <code>caffeinate</code>, garde le PC et l’écran éveillés un certain temps ou jusqu’à la fin d’un téléchargement, d’un rendu ou d’une appli, puis peut mettre en veille ou éteindre. Thèmes Dark, Midnight, Light et System.</p><div class="meta">Minuteur · Suivi de processus · Veille auto · Thème système</div></article>
+        <article class="grid row"><h3>Météo locale <em>nouveau en 1.2</em></h3><p>Température et conditions actuelles, maximum et minimum du jour et ressenti pour votre ville, en haut ou en bas du widget, en °C ou °F. Désactivé par défaut.</p><div class="meta">18° Partiellement nuageux · Max. 21° Min. 12° · Open-Meteo</div></article>
+        <article class="grid row"><h3>Activité du disque <em>nouveau en 1.2</em></h3><p>Une section Disk avec le pourcentage d’activité et les débits de lecture et d’écriture, pour suivre une installation ou une sauvegarde.</p><div class="meta">Actif 6 % · Lecture 48 Mo/s · Écriture 3 Mo/s</div></article>
+        <article class="grid row"><h3>L’écran reste allumé <em>nouveau en 1.2</em></h3><p>Keep Awake garde désormais l’écran allumé en plus du PC, pour ne jamais sembler arrêté. En Poster, une ligne KEEP AWAKE cliquable indique qu’il est actif.</p><div class="meta">Ligne KEEP AWAKE · PC + écran</div></article>
+      </div>
+    </section>
+
+    <!-- SENSORS -->
+    <section class="sheet" id="sensors" data-tone="stone">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2><span class="ln"><span>D’où vient</span></span><span class="ln"><span><em>chaque chiffre</em></span></span></h2><p>Chaque valeur vient du système, du noyau ou du pilote graphique.</p></div>
+      <table class="sensor-table">
+            <thead>
+              <tr>
+                <th scope="col">Mesure</th>
+                <th scope="col">Windows 10 / 11</th>
+                <th scope="col">Linux (Wayland et X11)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CPU</td>
+                <td>Charge Windows et assistant LibreHardwareMonitor pour température, puissance et fréquences mesurées</td>
+                <td><code>/proc</code>, <code>cpufreq</code>, hwmon (<code>k10temp</code>, <code>coretemp</code>, <code>zenpower</code>) et puissance RAPL</td>
+              </tr>
+              <tr>
+                <td>GPU</td>
+                <td>Pilote AMD ADL : température, point chaud, charge, fréquence, puissance, ventilateur et VRAM</td>
+                <td><code>amdgpu</code> via sysfs : température, puissance, fréquence, ventilateur, charge et VRAM</td>
+              </tr>
+              <tr>
+                <td>Mémoire et swap</td>
+                <td>État de la mémoire et fichier d’échange de Windows</td>
+                <td><code>/proc/meminfo</code> (partitions et fichiers swap, et <code>zram</code>)</td>
+              </tr>
+              <tr>
+                <td>Ventilateurs</td>
+                <td>Connecteurs de la carte mère via l’assistant de capteurs</td>
+                <td>Entrées ventilateur hwmon du noyau (comme <code>nct6775</code> et <code>it87</code>)</td>
+              </tr>
+              <tr>
+                <td>FPS du jeu</td>
+                <td>Intel PresentMon intégré pour DirectX, Vulkan et OpenGL</td>
+                <td>Couche Vulkan native et légère, avec Steam/Proton et DXVK</td>
+              </tr>
+              <tr>
+                <td>Batteries</td>
+                <td>Manettes PlayStation et Xbox, périphériques Bluetooth et batterie du portable</td>
+                <td><code>UPower</code> pour manettes, appareils BlueZ, Logitech et batterie du portable</td>
+              </tr>
+              <tr>
+                <td>Disque</td>
+                <td>Compteurs Windows : temps actif, vitesse de lecture et d’écriture</td>
+                <td><code>/proc/diskstats</code> : temps actif, vitesse de lecture et d’écriture</td>
+              </tr>
+              <tr>
+                <td>Météo (facultatif)</td>
+                <td colspan="2">Open-Meteo, gratuit, sans compte ni clé. Seules la ville saisie et sa position sont envoyées, et seulement si la météo est active</td>
+              </tr>
+            </tbody>
+          </table>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="sheet" id="install" data-tone="ink">
+      <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2><span class="ln"><span>Installer sous Windows</span></span><span class="ln"><span><em>ou</em> Linux</span></span></h2><p>Téléchargez l’installateur Windows, ou lancez un script sous Linux.</p></div>
+      <div class="install-shell">
+          <div class="install-header">
+            <div class="tabs" style="--n:3" role="tablist" aria-label="Méthodes d’installation">
+              <button class="install-tab active" role="tab" id="itab-linux" aria-controls="ipanel-linux" aria-selected="true" tabindex="0" data-install="linux">Linux</button>
+              <button class="install-tab" role="tab" id="itab-windows" aria-controls="ipanel-windows" aria-selected="false" tabindex="-1" data-install="windows">Windows 10/11</button>
+              <button class="install-tab" role="tab" id="itab-source" aria-controls="ipanel-source" aria-selected="false" tabindex="-1" data-install="source">Compiler depuis les sources</button>
+            </div>
+            <a class="release-link" href="https://github.com/danny19862025/prism-monitor/releases/latest" target="_blank" rel="noreferrer">
+              <span class="link is-on">Toutes les versions (v1.2.1)</span>
+            </a>
+          </div>
+
+          <div class="install-body">
+            <!-- LINUX -->
+            <div class="install-panel active" role="tabpanel" id="ipanel-linux" aria-labelledby="itab-linux" tabindex="0" data-install-panel="linux">
+              <p class="step-label"><strong>Installer les prérequis</strong>Python, git, gcc et outils Vulkan pour les FPS</p>
+              <div class="distro-row" role="group" aria-label="Distribution Linux">
+                <button class="distro-btn active" type="button" data-distro="arch" aria-pressed="true">Arch / CachyOS</button>
+                <button class="distro-btn" type="button" data-distro="debian" aria-pressed="false">Debian / Ubuntu</button>
+                <button class="distro-btn" type="button" data-distro="fedora" aria-pressed="false">Fedora / Nobara</button>
+                <button class="distro-btn" type="button" data-distro="opensuse" aria-pressed="false">openSUSE</button>
+              </div>
+              <div class="code-box">
+                <pre><code id="distro-cmd">sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools</code></pre>
+                <button class="copy-btn" type="button" data-copy-target="distro-cmd">Copier</button>
+              </div>
+
+              <p class="step-label"><strong>Cloner et lancer l’installateur</strong>Crée l’environnement Python, compile la couche Vulkan, ajoute le lancement automatique et installe le widget Plasma/GNOME</p>
+              <div class="code-box">
+                <pre><code id="linux-install-cmd">git clone https://github.com/danny19862025/prism-monitor.git
+cd prism-monitor
+./Install-Linux.sh</code></pre>
+                <button class="copy-btn" type="button" data-copy-target="linux-install-cmd">Copier</button>
+              </div>
+              <p class="install-note">Mettez à jour ensuite avec <code>git pull &amp;&amp; ./Install-Linux.sh</code>. Testé sur Arch Linux avec KDE Plasma 6 sous Wayland.</p>
+            </div>
+
+            <!-- WINDOWS -->
+            <div class="install-panel" role="tabpanel" id="ipanel-windows" aria-labelledby="itab-windows" tabindex="0" data-install-panel="windows">
+              <div class="win-downloads">
+                <div class="dl-card">
+                  <div>
+                    <h3>Installateur Windows</h3>
+                    <p>La version complète. Son assistant facultatif ajoute température et puissance du CPU et ventilateurs de la carte mère. S’installe pour votre compte sans demande administrateur.</p>
+                  </div>
+                  <a class="btn btn-primary" href="https://github.com/danny19862025/prism-monitor/releases/download/v1.2.1/PrismMonitor-Setup-1.2.1.exe">
+                    Télécharger Setup-1.2.1.exe (21 Mo)
+                  </a>
+                </div>
+                <div class="dl-card">
+                  <div>
+                    <h3>Microsoft Store</h3>
+                    <p>S’installe et se met à jour par le Store. Sans température ni puissance CPU, ni ventilateurs de carte mère, car les applis du Store ne peuvent pas tourner en administrateur.</p>
+                  </div>
+                  <a class="btn btn-line" href="https://apps.microsoft.com/detail/9pfvprr5q4ld" target="_blank" rel="noreferrer"><svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true" focusable="false"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>Obtenir chez Microsoft</a>
+                </div>
+                <div class="dl-card">
+                  <div>
+                    <h3>ZIP portable</h3>
+                    <p>Aucun installateur. Extrayez où vous voulez et lancez <code>PrismMonitor\PrismMonitor.exe</code>.</p>
+                  </div>
+                  <a class="btn btn-line" href="https://github.com/danny19862025/prism-monitor/releases/download/v1.2.1/PrismMonitor-windows.zip">
+                    Télécharger windows.zip (27 Mo)
+                  </a>
+                </div>
+              </div>
+
+              <div class="code-box">
+                <pre><code id="win-sha"><span class="code-comment"># SHA-256 checksums (v1.2.1)</span>
+67a3940cb533ffa6d392e36eed05b80698e1a86aae07274e6f3672b04cfb14cc  PrismMonitor-Setup-1.2.1.exe
+4640c6a1e73ac10782e36032d10bee6520bed7fcc16e892b180f9430c15a4b44  PrismMonitor-windows.zip</code></pre>
+                <button class="copy-btn" type="button" data-copy-target="win-sha">Copier</button>
+              </div>
+              <p class="install-note">Le .exe n’est pas signé, SmartScreen peut avertir. Vérifiez le SHA-256 ci-dessus et choisissez <strong>Informations complémentaires → Exécuter quand même</strong>.</p>
+            </div>
+
+            <!-- BUILD FROM SOURCE -->
+            <div class="install-panel" role="tabpanel" id="ipanel-source" aria-labelledby="itab-source" tabindex="0" data-install-panel="source">
+              <div class="code-box">
+                <pre><code id="src-cmd"><span class="code-comment"># Windows (Python 3.12–3.14 with py launcher)</span>
+Run-PrismMonitor.cmd      <span class="code-comment">:: set up and run from source</span>
+Build-Windows.cmd         <span class="code-comment">:: run tests and build dist\PrismMonitor-windows.zip</span>
+
+<span class="code-comment"># Run test suite on any platform</span>
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</code></pre>
+                <button class="copy-btn" type="button" data-copy-target="src-cmd">Copier</button>
+              </div>
+              <p class="install-note">Avec Inno Setup 6 installé (<code>winget install JRSoftware.InnoSetup</code>), <code>Build-Windows.cmd</code> crée aussi l’installateur.</p>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <!-- MORE APPS -->
+    <section class="sheet" id="more-apps" data-tone="paper" aria-labelledby="more-apps-title">
+      <div class="rules open" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="grid head"><h2 id="more-apps-title"><span class="ln"><span>D’autres outils</span></span><span class="ln"><span><em>par Danny</em></span></span></h2><p>Gratuits et open source. Easy Notch, Still et Sidestage sont faits pour accompagner Prism Monitor.</p></div>
+      <div class="rows">
+        
+        <article class="grid row"><h3>Easy Notch</h3><p>Encoche de bureau façon Dynamic Island : horloge, météo, musique, minuteur, notes, presse-papiers et mixeur par application.</p><div class="meta">Windows · Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer" aria-label="Site d’Easy Notch">Site</a><a class="link" href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener noreferrer" aria-label="Easy Notch sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>Still</h3><p>Widget d’horloge discret et personnalisable, 16 modèles, sans télémétrie ni droits administrateur.</p><div class="meta">Windows · Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer" aria-label="Site de Still">Site</a><a class="link" href="https://github.com/danny19862025/still-clock" target="_blank" rel="noopener noreferrer" aria-label="Still sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>Sidestage</h3><p>Applis favorites et cartes de fenêtres réduites dans une barre latérale, inspirée de Stage Manager.</p><div class="meta">Windows · Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer" aria-label="Site de Sidestage">Site</a><a class="link" href="https://github.com/danny19862025/sidestage" target="_blank" rel="noopener noreferrer" aria-label="Sidestage sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>Orbit File Manager</h3><p>Gestionnaire de fichiers avec onglets, plusieurs vues, recherche approximative, aperçu rapide, thèmes et dossiers verrouillés.</p><div class="meta">Windows · Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer" aria-label="Site d’Orbit File Manager">Site</a><a class="link" href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener noreferrer" aria-label="Orbit File Manager sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>FileWheel</h3><p>Convertisseur radial et roue d’outils natifs en Rust et GTK 4 pour images, audio, vidéo, documents et archives.</p><div class="meta">Linux · Windows<div class="app-links"><a class="link" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer" aria-label="Site de FileWheel">Site</a><a class="link" href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener noreferrer" aria-label="FileWheel sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>Spotlight</h3><p>Lanceur Linux natif en Rust et GTK 4 pour applis, fichiers, calculs, presse-papiers et IA locale, d’un raccourci.</p><div class="meta">Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer" aria-label="Site de Spotlight">Site</a><a class="link" href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener noreferrer" aria-label="Spotlight sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>ArchEasy</h3><p>Navigateur de logiciels et gestionnaire système en Rust et GTK 4 pour Arch Linux : Pacman, AUR, Flatpak, compilations GitHub et sauvegardes.</p><div class="meta">Arch Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer" aria-label="Site d’ArchEasy">Site</a><a class="link" href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener noreferrer" aria-label="ArchEasy sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>Fastfetch Studio</h3><p>Studio Fastfetch avec aperçu PTY, 5 packs de la communauté, logos PNG/SVG personnels et sauvegardes.</p><div class="meta">Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener noreferrer" aria-label="Site de Fastfetch Studio">Site</a><a class="link" href="https://github.com/danny19862025/fastfetch-studio" target="_blank" rel="noopener noreferrer" aria-label="Fastfetch Studio sur GitHub">GitHub</a></div></div></article>
+        <article class="grid row"><h3>NixOS et Dotfiles</h3><p>Flakes NixOS déclaratifs, Home Manager, Hyprland et GNOME, sauvegardes automatiques et homelab k3s.</p><div class="meta">NixOS · Linux<div class="app-links"><a class="link" href="https://danny19862025.github.io/dotfiles/" target="_blank" rel="noopener noreferrer" aria-label="Site de NixOS et Dotfiles">Site</a><a class="link" href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer" aria-label="NixOS et Dotfiles sur GitHub">GitHub</a></div></div></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sheet close" data-tone="ink">
+    <div class="rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="grid close-top">
+      <h2><span class="ln"><span>Mettez les chiffres</span></span><span class="ln"><span>là où vous</span></span><span class="ln"><span><em>les voyez</em></span></span></h2>
+      <div>
+        <p>Un installateur de 21 Mo sous Windows 10 et 11, ou un script sous Linux. Aucun compte requis.</p>
+        <div class="actions"><a class="btn" href="https://github.com/danny19862025/prism-monitor/releases/download/v1.2.1/PrismMonitor-Setup-1.2.1.exe">Télécharger .exe</a><a class="btn btn-line" href="https://apps.microsoft.com/detail/9pfvprr5q4ld" target="_blank" rel="noreferrer"><svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true" focusable="false"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>Microsoft Store</a><a class="btn btn-line" href="#install" data-select-install="linux">Installer sous Linux</a></div>
+        <p class="dl-note"><mark>La version Microsoft Store ne peut pas afficher la température du CPU ni les ventilateurs de la carte mère. Si vous les voulez, prenez le .exe.</mark></p>
+      </div>
+    </div>
+    <div class="grid foot">
+      <p>Créé par <a class="link is-on" href="https://github.com/danny19862025" target="_blank" rel="noreferrer">Danny</a>. Gratuit et open source sous GPL-3.0.</p>
+      <nav aria-label="Produit"><a class="link" href="#performance">Empreinte</a><a class="link" href="#features">Fonctions</a><a class="link" href="#sensors">Capteurs</a><a class="link" href="#install">Installer</a></nav>
+      <nav aria-label="Projet"><a class="link" href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noreferrer">GitHub</a><a class="link" href="https://github.com/danny19862025/prism-monitor/releases" target="_blank" rel="noreferrer">Versions</a><a class="link" href="https://github.com/danny19862025/prism-monitor/issues" target="_blank" rel="noreferrer">Tickets</a><a class="link" href="https://github.com/danny19862025/prism-monitor/blob/main/docs/GUIDE.md" target="_blank" rel="noreferrer">Guide</a></nav>
+      <nav aria-label="Plus"><a class="link" href="#more-apps">Autres applis</a><a class="link" href="https://github.com/danny19862025?tab=repositories" target="_blank" rel="noreferrer">Tous les projets sur GitHub</a><a class="link" href="https://buymeacoffee.com/danny1986" target="_blank" rel="noreferrer">Offrez-moi un café</a><a class="link" href="#main-content">Retour en haut</a></nav>
+    </div>
+    <div class="wordmark" aria-hidden="true"><span>Prism Monitor</span></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
+  <script type="application/json" id="js-text">{
+ "Close menu": "Fermer le menu",
+ "Open menu": "Ouvrir le menu",
+ "Preview palette set to {name}": "Palette de l’aperçu : {name}",
+ "Resume simulated readings": "Reprendre les valeurs simulées",
+ "Pause simulated readings": "Suspendre les valeurs simulées",
+ "Paused": "En pause",
+ "Simulated readings": "Valeurs simulées",
+ "Resume": "Reprendre",
+ "Pause": "Pause",
+ "Simulated readings paused": "Valeurs simulées en pause",
+ "Simulated readings resumed": "Valeurs simulées reprises",
+ "{name} shown in Poster preview": "{name} affiché dans l’aperçu Poster",
+ "{name} hidden in Poster preview": "{name} masqué dans l’aperçu Poster",
+ "Keep Awake turned off in Poster preview": "Keep Awake désactivé dans l’aperçu Poster",
+ "Updated prerequisite command for {name}": "Commande des prérequis mise à jour pour {name}",
+ "Copied": "Copié",
+ "Copied command to clipboard": "Commande copiée",
+ "Select & copy": "Sélectionnez et copiez"
+}</script>
+  <script src="../i18n.js"></script>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const refreshScroll = () => { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); };
+
+      /* 1. Menu sheet */
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      const menu = document.getElementById("mobile-nav");
+      function setMenu(open) {
+        menu.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? tr("Close menu") : tr("Open menu"));
+        document.body.style.overflow = open ? "hidden" : "";
+      }
+      menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+      menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuBtn.focus(); }
+      });
+      window.matchMedia("(min-width: 821px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+
+      /* Screen-reader status + shared live/pause state */
+      const srStatus = document.getElementById("sr-status");
+      function announce(message) {
+        srStatus.textContent = "";
+        requestAnimationFrame(() => { srStatus.textContent = message; });
+      }
+      let isPaused = reducedMotion;
+
+      /* 2. Prism canvas: one beam in, four sensor bands out, drawn in glyphs.
+            Band reach follows the simulated readings; the beam follows the pointer. */
+      const prism = (function () {
+        const canvas = document.getElementById("prism-canvas");
+        const box = canvas.parentElement;
+        const ctx = canvas.getContext("2d");
+        const chars = ".·:|+01468°▪";
+        const cell = 9;
+        const colors = { beam: "#ecede8", c1: "#d9edf8", c2: "#79c8f7", c3: "#5b8ec9", c4: "#e5b352", glass: "#8f959b" };
+        const atlases = {};
+        const state = { reveal: reducedMotion ? 1 : 0, tilt: 0, tiltTo: 0, levels: [0.8, 0.6, 0.6, 0.7], levelsTo: [0.8, 0.6, 0.6, 0.7] };
+        let width = 0, height = 0, cells = [], visible = true, last = 0, step = 0, born = 0;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        Object.values(colors).forEach((color) => {
+          const a = document.createElement("canvas");
+          a.width = cell * chars.length * dpr;
+          a.height = cell * dpr;
+          const pen = a.getContext("2d");
+          pen.scale(dpr, dpr);
+          pen.font = `500 ${cell}px ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace`;
+          pen.textAlign = "center";
+          pen.textBaseline = "middle";
+          pen.fillStyle = color;
+          [...chars].forEach((ch, i) => pen.fillText(ch, i * cell + cell / 2, cell / 2 + 0.5));
+          atlases[color] = a;
+        });
+
+        function seg(px, py, x1, y1, x2, y2) {
+          const dx = x2 - x1, dy = y2 - y1;
+          const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)));
+          return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+        }
+
+        function build() {
+          const size = Math.min(width * 0.22, height * 0.36, 190);
+          const cx = width * 0.36, cy = height * 0.5;
+          const ax = cx, ay = cy - size * 0.86;
+          const by = cy + size * 0.72, bx = cx - size * 0.92, dx = cx + size * 0.92;
+          const hitLX = ax + (bx - ax) * 0.56, hitLY = ay + (by - ay) * 0.56;
+          const hitRX = ax + (dx - ax) * 0.52, hitRY = ay + (by - ay) * 0.52;
+          const inY = hitLY + size * 0.26 + state.tilt * height * 0.3;
+          const bend = -state.tilt * 0.2;
+          const bands = [
+            { angle: -0.33, color: colors.c1, spread: 0.07 },
+            { angle: -0.11, color: colors.c2, spread: 0.077 },
+            { angle: 0.11, color: colors.c3, spread: 0.07 },
+            { angle: 0.33, color: colors.c4, spread: 0.077 }
+          ];
+          cells = [];
+          const cols = Math.ceil(width / cell), rows = Math.ceil(height / cell);
+          for (let r = 0; r < rows; r++) {
+            const py = r * cell + cell / 2;
+            for (let c = 0; c < cols; c++) {
+              const px = c * cell + cell / 2;
+              let v = 0, color = colors.glass, dynamic = false;
+
+              const dIn = seg(px, py, 0, inY, hitLX, hitLY);
+              if (dIn < 18) { v = Math.exp(-(dIn * dIn) / 42) * (0.34 + 0.66 * Math.min(1, px / hitLX)); color = colors.beam; dynamic = true; }
+
+              /* Triangle with a flat base: inside when below both slanted sides and above the base */
+              const f = (py - ay) / (by - ay);
+              const inside = f >= 0 && f <= 1 && Math.abs(px - cx) <= f * size * 0.92;
+              const edge = Math.min(seg(px, py, ax, ay, bx, by), seg(px, py, ax, ay, dx, by), seg(px, py, bx, by, dx, by));
+              if (inside) {
+                const dRay = seg(px, py, hitLX, hitLY, hitRX, hitRY);
+                const ray = Math.exp(-(dRay * dRay) / 140) * 0.62;
+                const g = Math.max(0.12 + 0.16 * (1 - (px - bx) / (dx - bx)), ray, Math.exp(-(edge * edge) / 28) * 0.8);
+                if (g > v) { v = g; color = ray > 0.32 ? colors.c2 : colors.glass; dynamic = ray > 0.25; }
+              } else if (edge < 8) {
+                const rim = Math.exp(-(edge * edge) / 14) * 0.74;
+                if (rim > v) { v = rim; color = colors.beam; dynamic = false; }
+              }
+
+              if (!inside && px > hitRX - 4) {
+                const rx = px - hitRX, ry = py - hitRY;
+                const dist = Math.hypot(rx, ry), ang = Math.atan2(ry, rx) - bend;
+                for (let b = 0; b < 4; b++) {
+                  const band = bands[b];
+                  const da = Math.abs(ang - band.angle);
+                  const s = band.spread + Math.min(0.05, dist / 3200);
+                  if (da > s * 2.2) continue;
+                  const reach = width * (0.3 + 0.5 * state.levels[b]);
+                  const g = Math.exp(-(da * da) / (0.64 * s * s)) * (0.16 + 0.84 * Math.max(0, 1 - dist / reach)) * Math.min(1, dist / 18);
+                  if (g > v) { v = g; color = band.color; dynamic = g > 0.2; }
+                }
+              }
+              if (v > 0.07) cells.push({ x: c * cell, y: r * cell, v: Math.min(1, v), color, dynamic, seed: ((c * 73856093) ^ (r * 19349663)) & 1023 });
+            }
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          const front = state.reveal * (width + 120) - 60;
+          for (const it of cells) {
+            const arrive = Math.max(0, Math.min(1, (front - it.x) / 60));
+            if (!arrive) continue;
+            let i = Math.floor(it.v * (chars.length - 1));
+            if (it.dynamic && Math.sin(it.seed * 0.19 + step * 0.45) > 0.9) i = Math.min(chars.length - 1, i + 1);
+            ctx.globalAlpha = Math.min(0.95, 0.2 + it.v * 0.8) * arrive;
+            ctx.drawImage(atlases[it.color], i * cell * dpr, 0, cell * dpr, cell * dpr, it.x, it.y, cell, cell);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function size() {
+          width = box.clientWidth;
+          height = box.clientHeight;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          build();
+          draw();
+        }
+        size();
+        new ResizeObserver(size).observe(box);
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+
+        if (!reducedMotion && window.matchMedia("(hover: hover)").matches) {
+          const hero = document.querySelector(".hero");
+          hero.addEventListener("pointermove", (e) => {
+            const r = box.getBoundingClientRect();
+            state.tiltTo = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+          });
+          hero.addEventListener("pointerleave", () => { state.tiltTo = 0; });
+        }
+
+        function loop(now) {
+          requestAnimationFrame(loop);
+          if (!visible || now - last < 40) return;
+          last = now;
+          if (!born) born = now;
+          if (state.reveal < 1) {
+            const t = Math.min(1, Math.max(0, (now - born - 350) / 1700));
+            state.reveal = 1 - Math.pow(1 - t, 3);
+          } else if (isPaused) return;
+          step += 0.35;
+          let moved = Math.abs(state.tiltTo - state.tilt) > 0.004;
+          state.tilt += (state.tiltTo - state.tilt) * 0.12;
+          state.levels = state.levels.map((l, i) => {
+            if (Math.abs(state.levelsTo[i] - l) > 0.004) moved = true;
+            return l + (state.levelsTo[i] - l) * 0.1;
+          });
+          if (moved) build();
+          draw();
+        }
+        requestAnimationFrame(loop);
+        return { setLevels(levels) { state.levelsTo = levels; } };
+      })();
+
+      /* 3. Widget palette switcher: recolours the preview only */
+      const stage = document.getElementById("widget-stage");
+      const chips = [...document.querySelectorAll("[data-set-theme]")];
+      function applyTheme(theme, userTriggered) {
+        if (!chips.some((c) => c.dataset.setTheme === theme)) theme = "midnight";
+        stage.setAttribute("data-theme", theme);
+        chips.forEach((btn) => {
+          const active = btn.dataset.setTheme === theme;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+        if (userTriggered) {
+          try { localStorage.setItem("prism-theme", theme); } catch (_) {}
+          announce(tr("Preview palette set to {name}").replace("{name}", theme));
+        }
+      }
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem("prism-theme"); } catch (_) {}
+      applyTheme(savedTheme || "midnight", false);
+      chips.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme, true)));
+
+      /* Reusable WAI-ARIA tablist keyboard helper (ArrowLeft/Right/Home/End + roving tabindex) */
+      function wireTablist(tabs, onSelect) {
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => onSelect(tab, false));
+          tab.addEventListener("keydown", (e) => {
+            let next = -1;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next >= 0) {
+              e.preventDefault();
+              onSelect(tabs[next], true);
+            }
+          });
+        });
+      }
+
+      /* 4. Hero Showcase Tabs */
+      const showcaseTabs = [...document.querySelectorAll(".showcase-tab")];
+      function selectShowcaseTab(tab, moveFocus) {
+        const target = tab.dataset.tab;
+        showcaseTabs.forEach((t) => {
+          const active = t.dataset.tab === target;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+          t.setAttribute("tabindex", active ? "0" : "-1");
+        });
+        document.querySelectorAll(".showcase-pane").forEach((pane) => {
+          pane.classList.toggle("active", pane.dataset.pane === target);
+        });
+        if (moveFocus) tab.focus();
+      }
+      wireTablist(showcaseTabs, selectShowcaseTab);
+
+      /* 4b. Live / pause: every toggle on the page drives the same state */
+      const liveToggles = [...document.querySelectorAll(".live-toggle")];
+      function syncLiveToggles() {
+        liveToggles.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(isPaused));
+          btn.setAttribute("aria-label", isPaused ? tr("Resume simulated readings") : tr("Pause simulated readings"));
+          btn.querySelector("[data-live-label]").textContent = isPaused ? tr("Paused") : tr("Simulated readings");
+          btn.querySelector("[data-live-action]").textContent = isPaused ? tr("Resume") : tr("Pause");
+        });
+      }
+      syncLiveToggles();
+      liveToggles.forEach((btn) => btn.addEventListener("click", () => {
+        isPaused = !isPaused;
+        syncLiveToggles();
+        announce(isPaused ? tr("Simulated readings paused") : tr("Simulated readings resumed"));
+      }));
+
+      /* 4c. Interactive Poster v1.2 Module Toggles (Disk, Weather, Keep Awake) */
+      const posterSections = {
+        disk: document.getElementById("poster-sec-disk"),
+        weather: document.getElementById("poster-sec-weather"),
+        awake: document.getElementById("poster-sec-awake")
+      };
+      function setPosterSection(key, visibleState) {
+        const el = posterSections[key];
+        const btn = document.querySelector(`[data-poster-toggle="${key}"]`);
+        if (el) el.hidden = !visibleState;
+        if (btn) btn.setAttribute("aria-pressed", String(visibleState));
+      }
+      document.querySelectorAll("[data-poster-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.posterToggle;
+          const next = btn.getAttribute("aria-pressed") !== "true";
+          setPosterSection(key, next);
+          announce((next ? tr("{name} shown in Poster preview") : tr("{name} hidden in Poster preview")).replace("{name}", btn.textContent.trim()));
+        });
+      });
+      if (posterSections.awake) {
+        posterSections.awake.addEventListener("click", () => {
+          setPosterSection("awake", false);
+          announce(tr("Keep Awake turned off in Poster preview"));
+        });
+      }
+
+      /* 4d. Interactive Thermal History Chart Scrubbing */
+      const thermalSamples = [
+        { label: "-60s", x: 34,  cpuY: 80, gpuY: 94, cpu: 49, gpu: 42 },
+        { label: "-45s", x: 114, cpuY: 68, gpuY: 90, cpu: 55, gpu: 44 },
+        { label: "-30s", x: 198, cpuY: 54, gpuY: 85, cpu: 62, gpu: 47 },
+        { label: "-15s", x: 284, cpuY: 66, gpuY: 82, cpu: 56, gpu: 48 },
+        { label: "Now",  x: 336, cpuY: 70, gpuY: 82, cpu: 54, gpu: 48 }
+      ];
+      let activeSampleIdx = 4;
+      const chartCrosshair = document.getElementById("chart-crosshair");
+      const chartDotCpu = document.getElementById("chart-dot-cpu");
+      const chartDotGpu = document.getElementById("chart-dot-gpu");
+      const chartTimeReadout = document.getElementById("chart-time-readout");
+      const chartCpuEl = document.getElementById("sim-chart-cpu");
+      const chartGpuEl = document.getElementById("sim-chart-gpu");
+      const scrubBtns = [...document.querySelectorAll(".chart-scrub-btn")];
+
+      function selectThermalSample(idx) {
+        const s = thermalSamples[idx];
+        if (!s) return;
+        activeSampleIdx = idx;
+        if (chartCrosshair) { chartCrosshair.setAttribute("x1", s.x); chartCrosshair.setAttribute("x2", s.x); }
+        if (chartDotCpu) { chartDotCpu.setAttribute("cx", s.x); chartDotCpu.setAttribute("cy", s.cpuY); }
+        if (chartDotGpu) { chartDotGpu.setAttribute("cx", s.x); chartDotGpu.setAttribute("cy", s.gpuY); }
+        if (chartTimeReadout) chartTimeReadout.textContent = s.label;
+        if (chartCpuEl) chartCpuEl.textContent = `${s.cpu}°C`;
+        if (chartGpuEl) chartGpuEl.textContent = `${s.gpu}°C`;
+        scrubBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+      }
+      scrubBtns.forEach((btn, i) => {
+        btn.addEventListener("click", () => selectThermalSample(i));
+        btn.addEventListener("mouseenter", () => selectThermalSample(i));
+        btn.addEventListener("focus", () => selectThermalSample(i));
+      });
+
+      /* 5. Install Tabs */
+      const installTabs = [...document.querySelectorAll(".install-tab")];
+      function selectInstallTab(target, moveFocus) {
+        let activeBtn = null;
+        installTabs.forEach((t) => {
+          const active = t.dataset.install === target;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+          t.setAttribute("tabindex", active ? "0" : "-1");
+          if (active) activeBtn = t;
+        });
+        document.querySelectorAll(".install-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.dataset.installPanel === target);
+        });
+        if (moveFocus && activeBtn) activeBtn.focus();
+      }
+      wireTablist(installTabs, (tab, moveFocus) => selectInstallTab(tab.dataset.install, moveFocus));
+
+      document.querySelectorAll("[data-select-install]").forEach((link) => {
+        link.addEventListener("click", () => selectInstallTab(link.dataset.selectInstall, false));
+      });
+
+      /* 6. Linux Distro Prerequisite Switcher */
+      const distroCommands = {
+        arch: "sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools",
+        debian: "sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools",
+        fedora: "sudo dnf install git python3 gcc vulkan-loader vulkan-tools",
+        opensuse: "sudo zypper install git python3 gcc libvulkan1 vulkan-tools"
+      };
+      const distroCodeEl = document.getElementById("distro-cmd");
+      document.querySelectorAll(".distro-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.distro;
+          document.querySelectorAll(".distro-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          if (distroCodeEl && distroCommands[key]) distroCodeEl.textContent = distroCommands[key];
+          announce(tr("Updated prerequisite command for {name}").replace("{name}", btn.textContent.trim()));
+        });
+      });
+
+      /* 7. One-Click Copy Buttons */
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const el = document.getElementById(btn.dataset.copyTarget);
+          if (!el) return;
+          const text = el.innerText.trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = tr("Copied");
+            btn.classList.add("copied");
+            announce(tr("Copied command to clipboard"));
+            setTimeout(() => {
+              btn.textContent = orig;
+              btn.classList.remove("copied");
+            }, 1600);
+          } catch (_) {
+            btn.textContent = tr("Select & copy");
+          }
+        });
+      });
+
+      /* 8. Live GitHub Star Count */
+      fetch("https://api.github.com/repos/danny19862025/prism-monitor")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.stargazers_count === "number") {
+            const el = document.getElementById("gh-stars");
+            if (el) el.textContent = String(data.stargazers_count);
+          }
+        })
+        .catch(() => {});
+
+      /* 9. Active Navbar Scroll-Spy */
+      const navLinks = [...document.querySelectorAll(".nav-links a[href^='#']")];
+      const watchedSections = navLinks
+        .map((a) => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+      if ("IntersectionObserver" in window && watchedSections.length) {
+        const setCurrentNav = (id) => {
+          navLinks.forEach((link) => {
+            if (link.getAttribute("href") === `#${id}`) {
+              link.setAttribute("aria-current", "location");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        };
+        const spy = new IntersectionObserver(
+          (entries) => {
+            const visibleEntry = entries.find((e) => e.isIntersecting);
+            if (visibleEntry) setCurrentNav(visibleEntry.target.id);
+          },
+          { rootMargin: "-25% 0px -60% 0px" }
+        );
+        watchedSections.forEach((sec) => spy.observe(sec));
+      }
+
+      installTabs.concat(showcaseTabs).forEach((t) => t.addEventListener("click", refreshScroll));
+      if (/Win/.test(navigator.userAgent)) selectInstallTab("windows", false);
+
+      /* 10. Simulated telemetry, shared by the hero readouts and the widget */
+      const $ = (id) => document.getElementById(id);
+      function roll(el, text) {
+        if (el.textContent === text) return;
+        el.textContent = text;
+        if (!reducedMotion && el.animate) {
+          el.animate([{ transform: "translateY(55%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
+        }
+      }
+      let tick = 0;
+      setInterval(() => {
+        if (isPaused || document.hidden) return;
+        tick++;
+        const temp = 53 + ((tick * 2) % 5);
+        const gpuTemp = 69 + (tick % 3);
+        const load = 22 + ((tick * 5) % 11);
+        const watts = 59 + ((tick * 3) % 7);
+        const rpm = 1105 + ((tick * 13) % 35);
+        const fps = 141 + ((tick * 3) % 7);
+
+        roll($("opt-fps"), String(fps));
+        roll($("opt-cpu"), `${temp}°`);
+        roll($("opt-gpu"), `${gpuTemp}°`);
+        roll($("opt-fan"), String(rpm));
+        prism.setLevels([(fps - 138) / 10, (temp - 51) / 7, (gpuTemp - 67) / 5, (rpm - 1090) / 55]);
+
+        $("sim-cpu-temp").textContent = String(temp);
+        $("sim-cpu-meta").textContent = `${load}% load · ${watts} W`;
+        $("sim-cpu-bar").style.width = `${load + 10}%`;
+        $("sim-cpu-fan").textContent = `${rpm} RPM`;
+        $("sim-card-fan").textContent = `${rpm} RPM`;
+        $("sim-gpu").textContent = `92% · ${gpuTemp}°C`;
+        $("sim-fps-val").textContent = String(fps);
+        $("sim-fps-meta").textContent = `Cyberpunk 2077 · ${(1000 / fps).toFixed(1)} ms`;
+        if (activeSampleIdx === 4) chartCpuEl.textContent = `${temp}°C`;
+      }, 2200);
+
+      /* 11. Scroll motion. Without GSAP, or with reduced motion, the page is simply static. */
+      if (reducedMotion || !window.gsap || !window.ScrollTrigger) return;
+      const { gsap, ScrollTrigger } = window;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.defaults({ ease: "power3.inOut", duration: 1 });
+      const all = (sel) => gsap.utils.toArray(sel);
+      const once = (trigger, start) => ({ trigger, start: start || "top 82%", once: true });
+
+      /* The handoff: a game slides up over the desktop and frame rate takes the figure */
+      root.classList.add("scrub");
+      const deskNum = $("ho-desk-num"), gameNum = $("ho-game-num");
+      const count = { t: 54, f: 0 };
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".handoff", start: "top top", end: "bottom bottom", scrub: 0.4 } })
+        .to(count, { t: 71, duration: 0.45, onUpdate: () => { deskNum.textContent = Math.round(count.t); } }, 0)
+        .fromTo(".ho-game", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5 }, 0.25)
+        .to(".ho-desk .ho-fig", { yPercent: -28, duration: 0.5 }, 0.25)
+        .from(".ho-game .ho-fig", { yPercent: 46, duration: 0.5 }, 0.25)
+        .to(count, { f: 144, duration: 0.5, onUpdate: () => { gameNum.textContent = Math.round(count.f); } }, 0.3)
+        .to({}, { duration: 0.18 });
+
+      all(".sheet:not(.hero) > .rules").forEach((el) => {
+        gsap.from(el.children, { scaleY: 0, duration: 1.3, stagger: 0.08, scrollTrigger: once(el, "top 88%") });
+      });
+      all(".head h2, .close-top h2").forEach((h) => {
+        gsap.from(h.querySelectorAll(".ln > span"), { yPercent: 105, duration: 1.05, stagger: 0.1, scrollTrigger: once(h, "top 88%") });
+      });
+      all(".head p, .bench, .install-shell, .close-top > div").forEach((el) => {
+        gsap.from(el, { opacity: 0, y: 24, duration: 0.8, scrollTrigger: once(el, "top 90%") });
+      });
+      all(".row").forEach((row) => {
+        gsap.timeline({ scrollTrigger: once(row, "top 92%") })
+          .fromTo(row, { "--draw": 0 }, { "--draw": 1, duration: 1 }, 0)
+          .from(row.children, { opacity: 0, y: 18, duration: 0.7, stagger: 0.07 }, 0.12);
+      });
+      all(".sensor-table tbody tr").forEach((tr) => {
+        gsap.from(tr.children, { opacity: 0, y: 14, duration: 0.6, stagger: 0.06, scrollTrigger: once(tr, "top 94%") });
+      });
+      all("[data-count]").forEach((el) => {
+        const end = Number(el.dataset.count), n = { v: 0 };
+        gsap.to(n, { v: end, duration: 1.5, ease: "power3.out", onUpdate: () => { el.textContent = Math.round(n.v); }, scrollTrigger: { ...once(el, "top 90%"), onEnter: () => {} } });
+      });
+      all(".bar").forEach((bar) => gsap.from(bar, { scaleX: 0, duration: 1.4, scrollTrigger: once(bar, "top 92%") }));
+      gsap.from(".wordmark span", { yPercent: 70, ease: "none", scrollTrigger: { trigger: ".wordmark", start: "top bottom", end: "bottom bottom", scrub: 0.4 } });
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    })();
+  </script>
+</body>
+</html>

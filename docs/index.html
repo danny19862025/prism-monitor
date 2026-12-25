@@ -10,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&family=Barlow:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://danny19862025.github.io/prism-monitor/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/prism-monitor/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/prism-monitor/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/prism-monitor/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/prism-monitor/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/prism-monitor/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/prism-monitor/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/prism-monitor/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/prism-monitor/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/prism-monitor/">
+  <!-- /hreflang -->
   <style>
     /* ==========================================================================
        1. PAGE TOKENS — ink, paper and the amber bar from the Prism mark
@@ -604,6 +616,7 @@
       *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
     }
   </style>
+  <link rel="stylesheet" href="lang.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -620,6 +633,7 @@
         <a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noreferrer">GitHub <span class="nav-stars"><span id="gh-stars">4</span> stars</span></a>
         <a class="hdr-cta" href="#install">Download</a>
       </div>
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">English</span></summary><ul><li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="es/" lang="es" hreflang="es">Español</a></li><li><a href="fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
       <button class="menu-btn" type="button" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><i></i><i></i></button>
     </div>
   </header>
@@ -671,7 +685,7 @@
           <div class="tabs showcase-tabs" role="tablist" aria-label="Widget views"><button class="showcase-tab active" role="tab" id="tab-poster" aria-controls="pane-poster" aria-selected="true" tabindex="0" data-tab="poster">Poster look</button><button class="showcase-tab" role="tab" id="tab-gaming" aria-controls="pane-gaming" aria-selected="false" tabindex="-1" data-tab="gaming">Gaming FPS</button><button class="showcase-tab" role="tab" id="tab-card" aria-controls="pane-card" aria-selected="false" tabindex="-1" data-tab="card">Card and graphs</button><button class="showcase-tab" role="tab" id="tab-screenshots" aria-controls="pane-screenshots" aria-selected="false" tabindex="-1" data-tab="screenshots">Screenshots</button></div>
         </div>
         <div class="showcase-stage" id="widget-stage" data-theme="midnight">
-          <div class="showcase-pane active" role="tabpanel" id="pane-poster" aria-labelledby="tab-poster" tabindex="0" data-pane="poster"><div class="desktop-canvas">
+          <div class="showcase-pane active" role="tabpanel" id="pane-poster" aria-labelledby="tab-poster" tabindex="0" data-pane="poster"><div class="desktop-canvas" translate="no">
                 <div class="poster-frame">
                   <div class="poster-rail" aria-hidden="true">MONITOR</div>
                   <div class="poster-body">
@@ -777,7 +791,7 @@
                   </li>
                 </ul>
               </div></div>
-          <div class="showcase-pane" role="tabpanel" id="pane-gaming" aria-labelledby="tab-gaming" tabindex="0" data-pane="gaming"><div class="desktop-canvas">
+          <div class="showcase-pane" role="tabpanel" id="pane-gaming" aria-labelledby="tab-gaming" tabindex="0" data-pane="gaming"><div class="desktop-canvas" translate="no">
                 <div class="poster-frame">
                   <div class="poster-rail" aria-hidden="true">GAMING</div>
                   <div class="poster-body">
@@ -845,7 +859,7 @@
                   </li>
                 </ul>
               </div></div>
-          <div class="showcase-pane" role="tabpanel" id="pane-card" aria-labelledby="tab-card" tabindex="0" data-pane="card"><div class="desktop-canvas">
+          <div class="showcase-pane" role="tabpanel" id="pane-card" aria-labelledby="tab-card" tabindex="0" data-pane="card"><div class="desktop-canvas" translate="no">
                 <div class="card-preview">
                   <div class="chart-head">
                     <span class="chart-title">Thermal history <span class="mono" style="color:var(--text-muted); font-weight:400; margin-left:6px" id="chart-time-readout">Now</span></span>
@@ -1174,6 +1188,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
+  <script src="i18n.js"></script>
   <script>
     (function () {
       const root = document.documentElement;
@@ -1186,7 +1201,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
       function setMenu(open) {
         menu.classList.toggle("open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
-        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        menuBtn.setAttribute("aria-label", open ? tr("Close menu") : tr("Open menu"));
         document.body.style.overflow = open ? "hidden" : "";
       }
       menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
@@ -1368,7 +1383,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
         });
         if (userTriggered) {
           try { localStorage.setItem("prism-theme", theme); } catch (_) {}
-          announce(`Preview palette set to ${theme}`);
+          announce(tr("Preview palette set to {name}").replace("{name}", theme));
         }
       }
       let savedTheme = null;
@@ -1416,16 +1431,16 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
       function syncLiveToggles() {
         liveToggles.forEach((btn) => {
           btn.setAttribute("aria-pressed", String(isPaused));
-          btn.setAttribute("aria-label", isPaused ? "Resume simulated readings" : "Pause simulated readings");
-          btn.querySelector("[data-live-label]").textContent = isPaused ? "Paused" : "Simulated readings";
-          btn.querySelector("[data-live-action]").textContent = isPaused ? "Resume" : "Pause";
+          btn.setAttribute("aria-label", isPaused ? tr("Resume simulated readings") : tr("Pause simulated readings"));
+          btn.querySelector("[data-live-label]").textContent = isPaused ? tr("Paused") : tr("Simulated readings");
+          btn.querySelector("[data-live-action]").textContent = isPaused ? tr("Resume") : tr("Pause");
         });
       }
       syncLiveToggles();
       liveToggles.forEach((btn) => btn.addEventListener("click", () => {
         isPaused = !isPaused;
         syncLiveToggles();
-        announce(isPaused ? "Simulated readings paused" : "Simulated readings resumed");
+        announce(isPaused ? tr("Simulated readings paused") : tr("Simulated readings resumed"));
       }));
 
       /* 4c. Interactive Poster v1.2 Module Toggles (Disk, Weather, Keep Awake) */
@@ -1445,13 +1460,13 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
           const key = btn.dataset.posterToggle;
           const next = btn.getAttribute("aria-pressed") !== "true";
           setPosterSection(key, next);
-          announce(`${btn.textContent.trim()} ${next ? "shown" : "hidden"} in Poster preview`);
+          announce((next ? tr("{name} shown in Poster preview") : tr("{name} hidden in Poster preview")).replace("{name}", btn.textContent.trim()));
         });
       });
       if (posterSections.awake) {
         posterSections.awake.addEventListener("click", () => {
           setPosterSection("awake", false);
-          announce("Keep Awake turned off in Poster preview");
+          announce(tr("Keep Awake turned off in Poster preview"));
         });
       }
 
@@ -1529,7 +1544,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
             b.setAttribute("aria-pressed", String(active));
           });
           if (distroCodeEl && distroCommands[key]) distroCodeEl.textContent = distroCommands[key];
-          announce(`Updated prerequisite command for ${btn.textContent.trim()}`);
+          announce(tr("Updated prerequisite command for {name}").replace("{name}", btn.textContent.trim()));
         });
       });
 
@@ -1542,15 +1557,15 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
           try {
             await navigator.clipboard.writeText(text);
             const orig = btn.textContent;
-            btn.textContent = "Copied";
+            btn.textContent = tr("Copied");
             btn.classList.add("copied");
-            announce("Copied command to clipboard");
+            announce(tr("Copied command to clipboard"));
             setTimeout(() => {
               btn.textContent = orig;
               btn.classList.remove("copied");
             }, 1600);
           } catch (_) {
-            btn.textContent = "Select & copy";
+            btn.textContent = tr("Select & copy");
           }
         });
       });

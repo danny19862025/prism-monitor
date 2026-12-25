@@ -1,0 +1,227 @@
+1 | Prism Monitor：桌面上的 FPS、温度与风扇
+2 | 适用于 Windows 和 Linux 的开源桌面小组件，显示实时游戏 FPS、CPU 和 GPU 温度、风扇转速、内存和蓝牙电量。只读，零遥测。
+3 | 跳到主要内容
+5 | Prism Monitor，返回顶部
+6 | 占用
+7 | 功能
+8 | 传感器
+9 | 安装
+10 | 主导航
+11 | GitHub <1><2>4</2> 星</1>
+12 | 下载
+13 | 打开菜单
+14 | 更多应用
+16 | 移动端导航
+17 | FPS、温度与风扇
+18 | 尽在一个<1>安静</1>的浮层
+19 | 适用于 Windows 和 Linux 的开源桌面小组件。它读取游戏 FPS、CPU 和 GPU 温度、磁盘活动、风扇和无线设备电量，从不写入任何内容。
+20 | 下载 .exe
+22 | 在 Linux 上安装
+23 | Microsoft Store 版无法显示 CPU 温度或主板风扇转速。如果需要这些，请下载 .exe。
+24 | 版本 1.2.1
+26 | 无跟踪
+27 | 模拟读数
+28 | 暂停
+30 | CPU °C
+31 | GPU °C
+32 | 风扇 RPM
+33 | 模拟传感器读数
+34 | PresentMon<1>Windows 上的游戏 FPS</1>
+35 | Vulkan 层<1>Linux 上的游戏 FPS</1>
+36 | LibreHardwareMonitor<1>Windows CPU 和风扇传感器</1>
+37 | hwmon<1>Linux 温度和风扇</1>
+38 | RAPL<1>CPU 封装功耗</1>
+39 | amdgpu<1>Linux 上的 AMD 显卡</1>
+40 | UPower 和 BlueZ<1>无线设备电量</1>
+41 | Open-Meteo<1>天气，仅在你开启时</1>
+42 | 传感器来源
+43 | 小组件，
+44 | 正在运行
+45 | 安装前可在这里切换外观、配色和分区。读数为模拟数据。
+46 | Poster 外观
+47 | 游戏 FPS
+48 | 卡片与图表
+49 | 截图
+50 | 小组件视图
+51 | 自然融入桌面的文字排版
+52 | 无边框的 Barlow 数字把 CPU 或 GPU 温度放在正中，也可以像桌面时钟一样安静地待在窗口后面的壁纸上。
+53 | 可调大小、字体、文字颜色、主数字颜色和面板不透明度
+54 | 三种层级：<1>On top</1>、<2>Normal</2> 或 <3>Behind windows</3>
+55 | 附带 <1>KDE Plasma 6</1> 和 <2>GNOME 45–49</2> 的原生桌面小组件
+56 | 1.2 新增：可选的<1>本地天气</1>和 <2>Disk</2> 活动分区
+57 | 游戏一启动，帧率即成主角
+58 | 无需 Steam 启动选项，也无需配置 RivaTuner。游戏时，主数字从温度切换为实时帧率，点击会直接穿透到游戏。
+59 | <1>Windows：</1>内置 Intel PresentMon，支持 DirectX、Vulkan 和 OpenGL
+60 | <1>Linux：</1>轻量原生 Vulkan 层，自动配合 Steam/Proton 和 DXVK
+61 | 可从托盘图标切换点击穿透或单个传感器分区
+62 | 想看趋势时的温度历史
+63 | 从右键菜单切换到 Card 外观，可看到带 CPU、GPU、内存和风扇实时历史图的深色面板，便于在长时间编译或渲染时发现温度峰值。
+64 | 双击小组件可打开侧边栏设置窗口
+65 | 可分别显示或隐藏 FPS、CPU/GPU/RAM、swap/zram、风扇和电量
+66 | Poster 外观的 Prism Monitor，显示 CPU 温度、GPU、内存、风扇和外设电量
+67 | 在桌面上
+68 | 游戏中的 Prism Monitor，以实时 FPS 为主数字
+69 | 在游戏中
+70 | 来自应用本身的截图
+71 | Poster 外观下未经修饰的 Prism Monitor 截图。可拖到屏幕任意位置，并选择所在层级。
+72 | 阅读用户指南
+79 | 主题预览切换
+80 | 在桌前，大数字是<1>温度</1>
+81 | CPU 或 GPU 由你选择。它可以浮在最上层，也可以待在窗口后面的壁纸上。
+82 | 启动游戏，它就变成<1>帧率</1>
+84 | 无需启动选项或设置 RivaTuner。点击直接穿透到游戏。
+85 | 游戏开始时主数字如何变化
+86 | 机器再忙，
+87 | 它也依然<1>轻巧</1>
+88 | 原生 Qt、直接的内核接口和一个小巧的 C 语言 Vulkan 层。内部没有浏览器引擎，后台也没有网页服务器。
+89 | 发送的遥测数据包。仅在检查更新时联网，或在你开启天气时联网。
+90 | Windows 安装程序，内含一切。便携 ZIP 为 27 MB。
+92 | 空闲时的内存占用，CPU 低于 0.5%。
+93 | 更改过的风扇曲线、电压或频率。传感器只读，Linux 读取时无需 sudo。
+94 | Prism Monitor<1>Qt 配合内核传感器或 PresentMon</1>
+95 | ~42 MB，CPU 低于 0.5%
+96 | Electron 仪表盘<1>Chromium 和 Node</1>
+97 | ~340 MB，CPU 2–4%
+98 | 厂商硬件套件<1>服务和 WebView</1>
+99 | ~520 MB，CPU 3–7%
+100 | 典型空闲内存，与有代表性的 Electron 和厂商桌面套件比较。
+101 | 为编程、渲染
+102 | 和<1>游戏</1>而生
+103 | 九个模块。显示你想要的，隐藏其余的。
+104 | 零配置游戏 FPS
+105 | Windows 上使用内置 Intel PresentMon，支持 DirectX、Vulkan 和 OpenGL；Linux 上使用小巧的原生 Vulkan 层，自动捕获 Steam/Proton 和 DXVK 游戏，并支持点击穿透。
+107 | Poster 与 Card 外观
+108 | 可直接在带大号主数字的无边框 Barlow 排版，与带实时历史图和可调背景不透明度的紧凑 Card 面板之间切换。
+109 | Poster · Card + 图表 · 自定义不透明度
+110 | 硬件与风扇传感器
+111 | 读取 CPU 负载、封装温度、实测频率和 RAPL 功耗；GPU 温度、热点、显存和功耗；内存、页面文件、Linux swap 和 zram；以及主板风扇转速。
+113 | 手柄与蓝牙电量
+114 | 在同一处查看 PlayStation 和 Xbox 手柄、蓝牙键盘、鼠标和耳机、罗技外设以及笔记本电池。
+115 | DualSense 85% · 蓝牙键盘 28%
+116 | 桌面层级与小组件
+117 | 可浮在游戏上方、作为普通窗口，或待在窗口后面的壁纸上，并附带 KDE Plasma 6 和 GNOME 45–49 的原生桌面小组件。
+119 | Keep Awake 与主题
+120 | 内置 <1>caffeinate</1> 风格的 Keep Awake，可让电脑和屏幕保持唤醒一段时间，或直到下载、渲染或应用结束，之后可选择睡眠或关机。包含 Dark、Midnight、Light 和 System 主题。
+121 | 计时 · 监视进程 · 自动睡眠 · 系统主题
+122 | 本地天气 <1>1.2 新增</1>
+123 | 在小组件顶部或底部显示你所在城市的当前温度和天气、今日最高和最低温以及体感温度，单位可选 °C 或 °F。默认关闭，由你开启。
+124 | 18° 局部多云 · 最高 21° 最低 12° · Open-Meteo
+125 | 磁盘活动 <1>1.2 新增</1>
+126 | 独立的 Disk 分区，显示活动百分比以及实时读写速度，方便观察游戏安装或备份进度。
+127 | 活动 6% · 读取 48 MB/s · 写入 3 MB/s
+128 | 屏幕保持常亮 <1>1.2 新增</1>
+129 | Keep Awake 现在除电脑外也会保持屏幕常亮，不会看起来像已停止。在 Poster 外观中，启用时会显示可点击的 KEEP AWAKE 行。
+130 | KEEP AWAKE 行 · 电脑 + 屏幕
+131 | 每个数字
+132 | 从何而来
+133 | 所有读数都来自操作系统、内核或显卡驱动。
+134 | 指标
+135 | Windows 10 / 11
+136 | Linux（Wayland 和 X11）
+138 | Windows 负载，加上 LibreHardwareMonitor 传感器助手提供的温度、功耗和实测频率
+139 | <1>/proc</1>、<2>cpufreq</2>、hwmon（<3>k10temp</3>、<4>coretemp</4>、<5>zenpower</5>）和 RAPL 功耗
+141 | AMD ADL 驱动：温度、热点、负载、频率、功耗、风扇和显存
+142 | <1>amdgpu</1> sysfs：温度、功耗、频率、风扇、负载和显存
+143 | 内存与 swap
+144 | Windows 内存状态和页面文件
+145 | <1>/proc/meminfo</1>（swap 分区、swap 文件和 <2>zram</2>）
+146 | 风扇
+147 | 通过传感器助手读取主板风扇接口
+148 | 内核 hwmon 风扇输入（如 <1>nct6775</1> 和 <2>it87</2>）
+149 | 游戏 FPS
+150 | 内置 Intel PresentMon，覆盖 DirectX、Vulkan 和 OpenGL
+151 | 轻量原生 Vulkan 层，包括 Steam/Proton 和 DXVK
+152 | 电量
+153 | PlayStation 和 Xbox 手柄、蓝牙外设和笔记本电池
+154 | <1>UPower</1> 覆盖手柄、BlueZ 设备、罗技和笔记本电池
+155 | 磁盘
+156 | Windows 性能计数器：活动时间、读写速度
+157 | <1>/proc/diskstats</1>：活动时间、读写速度
+158 | 天气（可选）
+159 | Open-Meteo，免费，无需账号或密钥。只发送你输入的城市及其地图位置，且仅在天气开启时
+160 | 在 Windows 上安装，
+161 | <1>或</1>在 Linux 上
+162 | 下载 Windows 安装程序，或在 Linux 上运行一个安装脚本。
+165 | 从源代码构建
+166 | 安装方式
+167 | 所有版本 (v1.2.1)
+168 | <1>安装前置依赖</1>用于游戏 FPS 的 Python、git、gcc 和 Vulkan 工具
+173 | Linux 发行版
+174 | 复制
+175 | <1>克隆并运行安装脚本</1>创建 Python 环境，构建 Vulkan FPS 层，添加自启动，并安装 Plasma/GNOME 小组件
+176 | 以后用 <1>git pull && ./Install-Linux.sh</1> 更新。已在 Arch Linux 与 KDE Plasma 6 (Wayland) 上测试。
+177 | Windows 安装程序
+178 | 完整版。可选的传感器助手可增加 CPU 温度、CPU 功耗和主板风扇转速。为你的账户安装，没有管理员提示。
+179 | 下载 Setup-1.2.1.exe (21 MB)
+181 | 通过商店安装和更新。没有 CPU 温度、CPU 功耗或主板风扇转速，因为商店应用无法以管理员身份运行。
+182 | <1/>从微软获取
+183 | 便携 ZIP
+184 | 无需安装。解压到任意位置并启动 <1>PrismMonitor\PrismMonitor.exe</1>。
+185 | 下载 windows.zip (27 MB)
+186 | .exe 未签名，Windows SmartScreen 可能会提示。请核对上面的 SHA-256，然后选择<1>更多信息 → 仍要运行</1>。
+187 | 安装 Inno Setup 6（<1>winget install JRSoftware.InnoSetup</1>）后，<2>Build-Windows.cmd</2> 还会构建安装程序。
+188 | 更多桌面工具
+189 | 来自 Danny
+190 | 免费开源。Easy Notch、Still 和 Sidestage 专为与 Prism Monitor 并排使用而设计。
+192 | Dynamic Island 风格的桌面刘海：时钟、天气、正在播放、专注计时、笔记、剪贴板和分应用音量混合器。
+193 | Easy Notch 网站
+194 | GitHub 上的 Easy Notch
+195 | Windows · Linux<1><2>网站</2><3>GitHub</3></1>
+197 | 安静可定制的桌面时钟小组件，16 款预设，没有遥测，无需管理员权限。
+198 | Still 网站
+199 | GitHub 上的 Still
+201 | 常用应用和最小化窗口预览卡片收在一个边缘侧边栏里，灵感来自 Stage Manager。
+202 | Sidestage 网站
+203 | GitHub 上的 Sidestage
+205 | 带标签页、多种视图、模糊搜索、快速预览、主题和加锁文件夹的文件管理器。
+206 | Orbit File Manager 网站
+207 | GitHub 上的 Orbit File Manager
+209 | 原生 Rust 和 GTK 4 环形拖放转换器与工具轮盘，支持图片、音频、视频、文档和压缩包。
+210 | FileWheel 网站
+211 | GitHub 上的 FileWheel
+212 | Linux · Windows<1><2>网站</2><3>GitHub</3></1>
+214 | 原生 Rust 和 GTK 4 Linux 启动器：应用、文件、计算、剪贴板和本地 AI，一个快捷键搞定。
+215 | Spotlight 网站
+216 | GitHub 上的 Spotlight
+217 | Linux<1><2>网站</2><3>GitHub</3></1>
+219 | 用 Rust 和 GTK 4 打造的 Arch Linux 软件浏览器与系统管理器，涵盖 Pacman、AUR、Flatpak、GitHub 构建和备份。
+220 | ArchEasy 网站
+221 | GitHub 上的 ArchEasy
+222 | Arch Linux<1><2>网站</2><3>GitHub</3></1>
+224 | Fastfetch 配置工作室，带实时 PTY 预览、5 个社区包、自定义 PNG/SVG 徽标上传缩放和备份。
+225 | Fastfetch Studio 网站
+226 | GitHub 上的 Fastfetch Studio
+227 | NixOS 与 Dotfiles
+228 | 声明式 NixOS Flakes、Home Manager、Hyprland 和 GNOME 桌面配置、自动备份和 k3s 家庭实验室。
+229 | NixOS 与 Dotfiles 网站
+230 | GitHub 上的 NixOS 与 Dotfiles
+231 | NixOS · Linux<1><2>网站</2><3>GitHub</3></1>
+232 | 把数字
+233 | 放在你
+234 | 看得见的地方
+235 | Windows 10 和 11 上是 21 MB 的安装程序，Linux 上是一个安装脚本。无需账号。
+236 | 由 <1>Danny</1> 制作。以 GPL-3.0 免费开源。
+237 | 产品
+238 | 版本发布
+239 | 问题反馈
+240 | 指南
+241 | 项目
+242 | GitHub 上的所有项目
+243 | 请我喝杯咖啡
+244 | 回到顶部
+245 | 更多
+247 | 关闭菜单
+248 | 预览配色已设为 {name}
+249 | 继续模拟读数
+250 | 暂停模拟读数
+251 | 已暂停
+252 | 继续
+253 | 模拟读数已暂停
+254 | 模拟读数已继续
+255 | 已在 Poster 预览中显示 {name}
+256 | 已在 Poster 预览中隐藏 {name}
+257 | 已在 Poster 预览中关闭 Keep Awake
+258 | 已更新 {name} 的前置依赖命令
+259 | 已复制
+260 | 命令已复制到剪贴板
+261 | 选中并复制

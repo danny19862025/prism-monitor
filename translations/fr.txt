@@ -1,0 +1,227 @@
+1 | Prism Monitor : FPS, températures et ventilateurs sur votre bureau
+2 | Un widget de bureau open source pour Windows et Linux : FPS du jeu en direct, températures CPU et GPU, ventilateurs, mémoire et batteries Bluetooth. Lecture seule, zéro télémétrie.
+3 | Aller au contenu principal
+5 | Prism Monitor, retour en haut
+6 | Empreinte
+7 | Fonctions
+8 | Capteurs
+9 | Installer
+10 | Navigation principale
+11 | GitHub <1><2>4</2> étoiles</1>
+12 | Télécharger
+13 | Ouvrir le menu
+14 | Autres applis
+16 | Navigation mobile
+17 | FPS, chaleur, ventilateurs
+18 | dans un widget <1>discret</1>
+19 | Un widget de bureau open source pour Windows et Linux. Il lit les FPS du jeu, les températures CPU et GPU, l’activité du disque, les ventilateurs et les batteries sans fil, et ne modifie jamais rien.
+20 | Télécharger .exe
+22 | Installer sous Linux
+23 | La version Microsoft Store ne peut pas afficher la température du CPU ni les ventilateurs de la carte mère. Si vous les voulez, prenez le .exe.
+24 | Version 1.2.1
+26 | Aucun pistage
+27 | Valeurs simulées
+28 | Pause
+30 | CPU °C
+31 | GPU °C
+32 | Ventilateur (tr/min)
+33 | Valeurs simulées des capteurs
+34 | PresentMon<1>FPS du jeu sous Windows</1>
+35 | Couche Vulkan<1>FPS du jeu sous Linux</1>
+36 | LibreHardwareMonitor<1>Capteurs CPU et ventilateurs sous Windows</1>
+37 | hwmon<1>Températures et ventilateurs sous Linux</1>
+38 | RAPL<1>Consommation du CPU</1>
+39 | amdgpu<1>Cartes AMD sous Linux</1>
+40 | UPower et BlueZ<1>Batteries sans fil</1>
+41 | Open-Meteo<1>Météo, seulement si vous l’activez</1>
+42 | Sources des capteurs
+43 | Le widget,
+44 | en marche
+45 | Changez d’apparence, de palette et de sections ici avant d’installer. Les valeurs sont simulées.
+46 | Apparence Poster
+47 | FPS en jeu
+48 | Carte et graphiques
+49 | Captures
+50 | Vues du widget
+51 | Une typographie qui se fond dans votre bureau
+52 | Des chiffres Barlow sans cadre mettent la température CPU ou GPU en avant, ou restent discrets derrière vos fenêtres, sur le fond d’écran, comme une horloge.
+53 | Taille, police, couleur du texte, couleur du chiffre et opacité réglables
+54 | Trois modes : <1>On top</1>, <2>Normal</2> ou <3>Behind windows</3>
+55 | Widgets natifs pour <1>KDE Plasma 6</1> et <2>GNOME 45–49</2>
+56 | Nouveau en 1.2 : <1>météo locale</1> en option et section d’activité <2>Disk</2>
+57 | Les FPS prennent la place dès qu’un jeu démarre
+58 | Aucune option de lancement Steam, aucun réglage RivaTuner. En jeu, le chiffre principal passe de la température aux FPS et les clics vont droit au jeu.
+59 | <1>Windows :</1> Intel PresentMon intégré pour DirectX, Vulkan et OpenGL
+60 | <1>Linux :</1> couche Vulkan native et légère, automatique avec Steam/Proton et DXVK
+61 | Activez le clic traversant ou chaque section depuis l’icône de notification
+62 | L’historique thermique pour voir les tendances
+63 | Passez à l’apparence Card depuis le menu contextuel : un panneau sombre avec graphiques en direct du CPU, du GPU, de la mémoire et des ventilateurs, utile pour repérer les pics pendant une longue compilation ou un rendu.
+64 | Double-cliquez sur le widget pour ouvrir les réglages
+65 | Affichez ou masquez séparément FPS, CPU/GPU/RAM, swap/zram, ventilateurs et batteries
+66 | Prism Monitor en apparence Poster : température CPU, GPU, mémoire, ventilateurs et batteries
+67 | Sur le bureau
+68 | Prism Monitor en jeu, avec les FPS comme chiffre principal
+69 | En jeu
+70 | Des captures de l’application même
+71 | Captures non retouchées de Prism Monitor en Poster. Glissez-le n’importe où et choisissez sa couche.
+72 | Lire le guide
+79 | Choix du thème de l’aperçu
+80 | À votre bureau, le grand chiffre est la <1>température</1>
+81 | CPU ou GPU, au choix. Il peut flotter au-dessus ou rester derrière vos fenêtres, sur le fond d’écran.
+82 | Lancez un jeu et il devient les <1>FPS</1>
+84 | Ni option de lancement ni RivaTuner. Les clics vont droit au jeu.
+85 | Comment le chiffre principal change au lancement d’un jeu
+86 | Léger même quand
+87 | la machine <1>travaille</1>
+88 | Qt natif, interfaces directes du noyau et une petite couche Vulkan en C. Pas de moteur de navigateur, pas de serveur web en arrière-plan.
+89 | Paquets de télémétrie envoyés. Connexion uniquement pour les mises à jour, ou la météo si vous l’activez.
+90 | Installateur Windows, tout compris. Le ZIP portable fait 27 Mo.
+92 | Mémoire au repos, avec moins de 0,5 % de CPU.
+93 | Courbes, tensions ou fréquences modifiées. Les capteurs sont en lecture seule et Linux les lit sans sudo.
+94 | Prism Monitor<1>Qt avec capteurs du noyau ou PresentMon</1>
+95 | ~42 Mo, moins de 0,5 % de CPU
+96 | Tableau de bord Electron<1>Chromium et Node</1>
+97 | ~340 Mo, 2–4 % de CPU
+98 | Suite du fabricant<1>Services et WebView</1>
+99 | ~520 Mo, 3–7 % de CPU
+100 | Mémoire typique au repos, comparée à des suites Electron et constructeur représentatives.
+101 | Pour le code,
+102 | le rendu et le <1>jeu</1>
+103 | Neuf modules. Affichez ceux que vous voulez, masquez le reste.
+104 | FPS sans réglage
+105 | Utilise Intel PresentMon sous Windows pour DirectX, Vulkan et OpenGL, et sous Linux une petite couche Vulkan native qui capte seule les jeux Steam/Proton et DXVK, avec clic traversant.
+107 | Apparences Poster et Card
+108 | Passez de la typographie Barlow sans cadre à grand chiffre au panneau Card compact avec graphiques en direct et opacité réglable.
+109 | Poster · Card + graphiques · Opacité au choix
+110 | Capteurs matériels et ventilateurs
+111 | Lit charge CPU, température, fréquences mesurées et puissance RAPL ; température, point chaud, VRAM et puissance du GPU ; RAM, fichier d’échange, swap et zram ; et régime des ventilateurs.
+113 | Batteries des manettes et Bluetooth
+114 | Suit manettes PlayStation et Xbox, claviers, souris et casques Bluetooth, périphériques Logitech et batterie du portable au même endroit.
+115 | DualSense 85 % · Clavier BT 28 %
+116 | Couches et widgets de bureau
+117 | Flotte au-dessus des jeux, se comporte en fenêtre normale ou reste derrière les fenêtres sur le fond d’écran, avec des widgets natifs pour KDE Plasma 6 et GNOME 45–49.
+119 | Keep Awake et thèmes
+120 | Keep Awake, façon <1>caffeinate</1>, garde le PC et l’écran éveillés un certain temps ou jusqu’à la fin d’un téléchargement, d’un rendu ou d’une appli, puis peut mettre en veille ou éteindre. Thèmes Dark, Midnight, Light et System.
+121 | Minuteur · Suivi de processus · Veille auto · Thème système
+122 | Météo locale <1>nouveau en 1.2</1>
+123 | Température et conditions actuelles, maximum et minimum du jour et ressenti pour votre ville, en haut ou en bas du widget, en °C ou °F. Désactivé par défaut.
+124 | 18° Partiellement nuageux · Max. 21° Min. 12° · Open-Meteo
+125 | Activité du disque <1>nouveau en 1.2</1>
+126 | Une section Disk avec le pourcentage d’activité et les débits de lecture et d’écriture, pour suivre une installation ou une sauvegarde.
+127 | Actif 6 % · Lecture 48 Mo/s · Écriture 3 Mo/s
+128 | L’écran reste allumé <1>nouveau en 1.2</1>
+129 | Keep Awake garde désormais l’écran allumé en plus du PC, pour ne jamais sembler arrêté. En Poster, une ligne KEEP AWAKE cliquable indique qu’il est actif.
+130 | Ligne KEEP AWAKE · PC + écran
+131 | D’où vient
+132 | chaque chiffre
+133 | Chaque valeur vient du système, du noyau ou du pilote graphique.
+134 | Mesure
+135 | Windows 10 / 11
+136 | Linux (Wayland et X11)
+138 | Charge Windows et assistant LibreHardwareMonitor pour température, puissance et fréquences mesurées
+139 | <1>/proc</1>, <2>cpufreq</2>, hwmon (<3>k10temp</3>, <4>coretemp</4>, <5>zenpower</5>) et puissance RAPL
+141 | Pilote AMD ADL : température, point chaud, charge, fréquence, puissance, ventilateur et VRAM
+142 | <1>amdgpu</1> via sysfs : température, puissance, fréquence, ventilateur, charge et VRAM
+143 | Mémoire et swap
+144 | État de la mémoire et fichier d’échange de Windows
+145 | <1>/proc/meminfo</1> (partitions et fichiers swap, et <2>zram</2>)
+146 | Ventilateurs
+147 | Connecteurs de la carte mère via l’assistant de capteurs
+148 | Entrées ventilateur hwmon du noyau (comme <1>nct6775</1> et <2>it87</2>)
+149 | FPS du jeu
+150 | Intel PresentMon intégré pour DirectX, Vulkan et OpenGL
+151 | Couche Vulkan native et légère, avec Steam/Proton et DXVK
+152 | Batteries
+153 | Manettes PlayStation et Xbox, périphériques Bluetooth et batterie du portable
+154 | <1>UPower</1> pour manettes, appareils BlueZ, Logitech et batterie du portable
+155 | Disque
+156 | Compteurs Windows : temps actif, vitesse de lecture et d’écriture
+157 | <1>/proc/diskstats</1> : temps actif, vitesse de lecture et d’écriture
+158 | Météo (facultatif)
+159 | Open-Meteo, gratuit, sans compte ni clé. Seules la ville saisie et sa position sont envoyées, et seulement si la météo est active
+160 | Installer sous Windows
+161 | <1>ou</1> Linux
+162 | Téléchargez l’installateur Windows, ou lancez un script sous Linux.
+165 | Compiler depuis les sources
+166 | Méthodes d’installation
+167 | Toutes les versions (v1.2.1)
+168 | <1>Installer les prérequis</1>Python, git, gcc et outils Vulkan pour les FPS
+173 | Distribution Linux
+174 | Copier
+175 | <1>Cloner et lancer l’installateur</1>Crée l’environnement Python, compile la couche Vulkan, ajoute le lancement automatique et installe le widget Plasma/GNOME
+176 | Mettez à jour ensuite avec <1>git pull && ./Install-Linux.sh</1>. Testé sur Arch Linux avec KDE Plasma 6 sous Wayland.
+177 | Installateur Windows
+178 | La version complète. Son assistant facultatif ajoute température et puissance du CPU et ventilateurs de la carte mère. S’installe pour votre compte sans demande administrateur.
+179 | Télécharger Setup-1.2.1.exe (21 Mo)
+181 | S’installe et se met à jour par le Store. Sans température ni puissance CPU, ni ventilateurs de carte mère, car les applis du Store ne peuvent pas tourner en administrateur.
+182 | <1/>Obtenir chez Microsoft
+183 | ZIP portable
+184 | Aucun installateur. Extrayez où vous voulez et lancez <1>PrismMonitor\PrismMonitor.exe</1>.
+185 | Télécharger windows.zip (27 Mo)
+186 | Le .exe n’est pas signé, SmartScreen peut avertir. Vérifiez le SHA-256 ci-dessus et choisissez <1>Informations complémentaires → Exécuter quand même</1>.
+187 | Avec Inno Setup 6 installé (<1>winget install JRSoftware.InnoSetup</1>), <2>Build-Windows.cmd</2> crée aussi l’installateur.
+188 | D’autres outils
+189 | par Danny
+190 | Gratuits et open source. Easy Notch, Still et Sidestage sont faits pour accompagner Prism Monitor.
+192 | Encoche de bureau façon Dynamic Island : horloge, météo, musique, minuteur, notes, presse-papiers et mixeur par application.
+193 | Site d’Easy Notch
+194 | Easy Notch sur GitHub
+195 | Windows · Linux<1><2>Site</2><3>GitHub</3></1>
+197 | Widget d’horloge discret et personnalisable, 16 modèles, sans télémétrie ni droits administrateur.
+198 | Site de Still
+199 | Still sur GitHub
+201 | Applis favorites et cartes de fenêtres réduites dans une barre latérale, inspirée de Stage Manager.
+202 | Site de Sidestage
+203 | Sidestage sur GitHub
+205 | Gestionnaire de fichiers avec onglets, plusieurs vues, recherche approximative, aperçu rapide, thèmes et dossiers verrouillés.
+206 | Site d’Orbit File Manager
+207 | Orbit File Manager sur GitHub
+209 | Convertisseur radial et roue d’outils natifs en Rust et GTK 4 pour images, audio, vidéo, documents et archives.
+210 | Site de FileWheel
+211 | FileWheel sur GitHub
+212 | Linux · Windows<1><2>Site</2><3>GitHub</3></1>
+214 | Lanceur Linux natif en Rust et GTK 4 pour applis, fichiers, calculs, presse-papiers et IA locale, d’un raccourci.
+215 | Site de Spotlight
+216 | Spotlight sur GitHub
+217 | Linux<1><2>Site</2><3>GitHub</3></1>
+219 | Navigateur de logiciels et gestionnaire système en Rust et GTK 4 pour Arch Linux : Pacman, AUR, Flatpak, compilations GitHub et sauvegardes.
+220 | Site d’ArchEasy
+221 | ArchEasy sur GitHub
+222 | Arch Linux<1><2>Site</2><3>GitHub</3></1>
+224 | Studio Fastfetch avec aperçu PTY, 5 packs de la communauté, logos PNG/SVG personnels et sauvegardes.
+225 | Site de Fastfetch Studio
+226 | Fastfetch Studio sur GitHub
+227 | NixOS et Dotfiles
+228 | Flakes NixOS déclaratifs, Home Manager, Hyprland et GNOME, sauvegardes automatiques et homelab k3s.
+229 | Site de NixOS et Dotfiles
+230 | NixOS et Dotfiles sur GitHub
+231 | NixOS · Linux<1><2>Site</2><3>GitHub</3></1>
+232 | Mettez les chiffres
+233 | là où vous
+234 | les voyez
+235 | Un installateur de 21 Mo sous Windows 10 et 11, ou un script sous Linux. Aucun compte requis.
+236 | Créé par <1>Danny</1>. Gratuit et open source sous GPL-3.0.
+237 | Produit
+238 | Versions
+239 | Tickets
+240 | Guide
+241 | Projet
+242 | Tous les projets sur GitHub
+243 | Offrez-moi un café
+244 | Retour en haut
+245 | Plus
+247 | Fermer le menu
+248 | Palette de l’aperçu : {name}
+249 | Reprendre les valeurs simulées
+250 | Suspendre les valeurs simulées
+251 | En pause
+252 | Reprendre
+253 | Valeurs simulées en pause
+254 | Valeurs simulées reprises
+255 | {name} affiché dans l’aperçu Poster
+256 | {name} masqué dans l’aperçu Poster
+257 | Keep Awake désactivé dans l’aperçu Poster
+258 | Commande des prérequis mise à jour pour {name}
+259 | Copié
+260 | Commande copiée
+261 | Sélectionnez et copiez
