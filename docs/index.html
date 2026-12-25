@@ -1076,6 +1076,7 @@
                 <button class="distro-btn" type="button" data-distro="debian" aria-pressed="false">Debian / Ubuntu</button>
                 <button class="distro-btn" type="button" data-distro="fedora" aria-pressed="false">Fedora / Nobara</button>
                 <button class="distro-btn" type="button" data-distro="opensuse" aria-pressed="false">openSUSE</button>
+                <button class="distro-btn" type="button" data-distro="gentoo" aria-pressed="false">Gentoo</button>
               </div>
               <div class="code-box">
                 <pre><code id="distro-cmd">sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools</code></pre>
@@ -1532,7 +1533,8 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
         arch: "sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools",
         debian: "sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools",
         fedora: "sudo dnf install git python3 gcc vulkan-loader vulkan-tools",
-        opensuse: "sudo zypper install git python3 gcc libvulkan1 vulkan-tools"
+        opensuse: "sudo zypper install git python3 gcc libvulkan1 vulkan-tools",
+        gentoo: "sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools \\\n  x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm"
       };
       const distroCodeEl = document.getElementById("distro-cmd");
       document.querySelectorAll(".distro-btn").forEach((btn) => {

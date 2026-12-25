@@ -63,6 +63,12 @@ Prism Monitor runs on Linux from source with the same widget, settings, Keep awa
 
 To install, run `./Install-Linux.sh`. It needs no administrator rights. It sets up `.venv`, builds the FPS layer if a C compiler is present, adds Prism Monitor to the app menu, turns on **Start when I sign in** and starts the monitor. Turn sign-in start off from the tray menu or Settings. Running the installer again is safe.
 
+On Gentoo, install the X11 libraries the widget's window needs first (it runs through XWayland on Wayland):
+
+```sh
+sudo emerge --ask --noreplace x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm
+```
+
 Manual setup:
 
 ```sh
@@ -198,6 +204,19 @@ openSUSE:
 ```sh
 sudo zypper install gcc libvulkan1 libvulkan_radeon libvulkan_intel vulkan-tools
 ```
+
+Gentoo (gcc is already in the base system):
+
+```sh
+# AMD or Intel: Mesa needs the vulkan USE flag
+echo "media-libs/mesa vulkan" | sudo tee -a /etc/portage/package.use/prism-monitor
+sudo emerge --ask --changed-use --oneshot media-libs/mesa
+sudo emerge --ask --noreplace media-libs/vulkan-loader dev-util/vulkan-tools
+# NVIDIA: the proprietary driver includes Vulkan
+sudo emerge --ask --noreplace x11-drivers/nvidia-drivers media-libs/vulkan-loader dev-util/vulkan-tools
+```
+
+`VIDEO_CARDS` must name your card: `amdgpu radeonsi` for AMD, `intel` for Intel or `nvidia` for NVIDIA. If `/etc/portage/package.use` is a single file on your system, add the Mesa line to that file instead.
 
 **Step 3. Check that Vulkan works.**
 

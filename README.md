@@ -74,9 +74,11 @@ sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools
 sudo dnf install git python3 gcc vulkan-loader vulkan-tools
 # openSUSE
 sudo zypper install git python3 gcc libvulkan1 vulkan-tools
+# Gentoo (Python and gcc are already in the base system)
+sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm
 ```
 
-Game FPS also needs your GPU's Vulkan driver. On Arch, add `vulkan-radeon` (AMD), `vulkan-intel` (Intel) or `nvidia-utils` (NVIDIA); on Debian, Ubuntu and Fedora, AMD and Intel use `mesa-vulkan-drivers`. Full per-GPU commands are in the [guide](docs/GUIDE.md#installing-what-fps-needs).
+Game FPS also needs your GPU's Vulkan driver. On Arch, add `vulkan-radeon` (AMD), `vulkan-intel` (Intel) or `nvidia-utils` (NVIDIA); on Debian, Ubuntu and Fedora, AMD and Intel use `mesa-vulkan-drivers`; on Gentoo, they need `media-libs/mesa` built with the `vulkan` USE flag. Full per-GPU commands are in the [guide](docs/GUIDE.md#installing-what-fps-needs).
 
 **2. Clone and run the installer:**
 

@@ -170,6 +170,7 @@
 = | Debian / Ubuntu
 = | Fedora / Nobara
 = | openSUSE
+= | Gentoo
 173 | Linux distribution
 174 | Copy
 175 | <1>Clone and run the installer</1>Creates the Python environment, builds the Vulkan FPS layer, adds autostart and installs the Plasma/GNOME widget
