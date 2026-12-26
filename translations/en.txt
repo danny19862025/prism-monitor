@@ -165,7 +165,6 @@
 165 | Build from source
 166 | Installation methods
 167 | All releases (v1.2.1)
-168 | <1>Install prerequisites</1>Python, git, gcc and Vulkan tools for game FPS
 = | Arch / CachyOS
 = | Debian / Ubuntu
 = | Fedora / Nobara
@@ -260,3 +259,9 @@
 259 | Copied
 260 | Copied command to clipboard
 261 | Select & copy
+262 | <1>Install the dependencies</1>Everything Prism Monitor uses. Packages you already have are skipped
+263 | <1>App and window (required):</1> Python 3.12–3.14, git, XWayland, and the X11, OpenGL and font libraries. The installer downloads PySide6 itself.
+264 | <1>Game FPS:</1> gcc, the Vulkan loader, xprop and your graphics card’s Vulkan driver, such as <2>vulkan-radeon</2> on Arch or <3>mesa-vulkan-drivers</3> on Debian, Ubuntu and Fedora.
+265 | <1>Batteries and keep awake:</1> UPower, GLib and xdg-user-dirs. The graphics card’s name comes from pciutils.
+266 | <1>Motherboard fans:</1> a kernel driver for the board’s fan chip. Most ASUS and MSI boards use <2>nct6775</2>. Newer Gigabyte boards need the separate <3>it87 driver</3>.
+267 | Nothing else is needed to run the app. CPU temperature, CPU power and motherboard fans also use the free <1>PawnIO driver</1>, which you install yourself.

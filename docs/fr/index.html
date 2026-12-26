@@ -511,12 +511,16 @@
     .distro-btn:hover { color: var(--fg); }
     .distro-btn.active { background: var(--fg); color: var(--bgc); }
     .code-box { display: flex; align-items: stretch; margin-bottom: 36px; border-radius: var(--r); background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); }
-    .code-box pre { flex: 1; min-width: 0; margin: 0; padding: 20px; overflow-x: auto; font: 400 0.9rem/1.7 var(--font-mono); }
+    .code-box pre { flex: 1; min-width: 0; margin: 0; padding: 20px; overflow-x: auto; font: 400 0.9rem/1.7 var(--font-mono); scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
     .code-box code { font-size: 1em; }
     .code-comment { color: var(--soft); }
     .copy-btn { flex: none; min-width: 84px; border-left: 1px solid var(--rule); font-size: 0.92rem; transition: color 300ms var(--ease), background-color 300ms var(--ease); }
     .copy-btn:hover, .copy-btn.copied { background: var(--amber); color: var(--ink); }
     .install-note { color: var(--soft); max-width: 76ch; }
+    .install-note + .install-note { margin-top: 12px; }
+    .dep-list { display: grid; gap: 10px; margin: -16px 0 36px; padding: 0; list-style: none; max-width: 76ch; color: var(--soft); }
+    .dep-list strong { font-weight: 600; color: var(--fg); }
+    .dep-list a, .install-note a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
     .win-downloads { display: grid; grid-template-columns: 2fr 1fr 1fr; margin-bottom: 36px; }
     .ms-logo { width: 16px; height: 16px; flex: none; }
     .dl-note { max-width: 52ch; font-size: 0.92rem; color: var(--soft); }
@@ -1069,7 +1073,7 @@
           <div class="install-body">
             <!-- LINUX -->
             <div class="install-panel active" role="tabpanel" id="ipanel-linux" aria-labelledby="itab-linux" tabindex="0" data-install-panel="linux">
-              <p class="step-label"><strong>Installer les prérequis</strong>Python, git, gcc et outils Vulkan pour les FPS</p>
+              <p class="step-label"><strong>Installer les dépendances</strong>Tout ce qu’utilise Prism Monitor. Les paquets déjà présents sont ignorés</p>
               <div class="distro-row" role="group" aria-label="Distribution Linux">
                 <button class="distro-btn active" type="button" data-distro="arch" aria-pressed="true">Arch / CachyOS</button>
                 <button class="distro-btn" type="button" data-distro="debian" aria-pressed="false">Debian / Ubuntu</button>
@@ -1078,9 +1082,18 @@
                 <button class="distro-btn" type="button" data-distro="gentoo" aria-pressed="false">Gentoo</button>
               </div>
               <div class="code-box">
-                <pre><code id="distro-cmd">sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools</code></pre>
+                <pre><code id="distro-cmd">sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools \
+  xorg-xwayland xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm libxkbcommon-x11 libglvnd fontconfig \
+  glib2 upower pciutils xorg-xprop xdg-user-dirs lm_sensors</code></pre>
                 <button class="copy-btn" type="button" data-copy-target="distro-cmd">Copier</button>
               </div>
+
+              <ul class="dep-list">
+                <li><strong>Application et fenêtre (obligatoire) :</strong> Python 3.12–3.14, git, XWayland et les bibliothèques X11, OpenGL et de polices. L’installateur télécharge PySide6 lui-même.</li>
+                <li><strong>FPS en jeu :</strong> gcc, le chargeur Vulkan, xprop et le pilote Vulkan de votre carte graphique, comme <code>vulkan-radeon</code> sur Arch ou <code>mesa-vulkan-drivers</code> sur Debian, Ubuntu et Fedora.</li>
+                <li><strong>Batteries et maintien en éveil :</strong> UPower, GLib et xdg-user-dirs. Le nom de la carte graphique vient de pciutils.</li>
+                <li><strong>Ventilateurs de la carte mère :</strong> un pilote du noyau pour la puce des ventilateurs. La plupart des cartes ASUS et MSI utilisent <code>nct6775</code>. Les cartes Gigabyte récentes ont besoin du <a href="https://github.com/frankcrawford/it87" target="_blank" rel="noreferrer">pilote it87</a> séparé.</li>
+              </ul>
 
               <p class="step-label"><strong>Cloner et lancer l’installateur</strong>Crée l’environnement Python, compile la couche Vulkan, ajoute le lancement automatique et installe le widget Plasma/GNOME</p>
               <div class="code-box">
@@ -1129,6 +1142,7 @@ cd prism-monitor
                 <button class="copy-btn" type="button" data-copy-target="win-sha">Copier</button>
               </div>
               <p class="install-note">Le .exe n’est pas signé, SmartScreen peut avertir. Vérifiez le SHA-256 ci-dessus et choisissez <strong>Informations complémentaires → Exécuter quand même</strong>.</p>
+              <p class="install-note">L’application n’a besoin de rien d’autre. La température et la puissance du processeur et les ventilateurs de la carte mère utilisent aussi le <a href="https://pawnio.eu/" target="_blank" rel="noreferrer">pilote PawnIO</a>, gratuit, à installer vous-même.</p>
             </div>
 
             <!-- BUILD FROM SOURCE -->
@@ -1549,11 +1563,11 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v</cod
 
       /* 6. Linux Distro Prerequisite Switcher */
       const distroCommands = {
-        arch: "sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools",
-        debian: "sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools",
-        fedora: "sudo dnf install git python3 gcc vulkan-loader vulkan-tools",
-        opensuse: "sudo zypper install git python3 gcc libvulkan1 vulkan-tools",
-        gentoo: "sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools \\\n  x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm"
+        arch: "sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools \\\n  xorg-xwayland xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm libxkbcommon-x11 libglvnd fontconfig \\\n  glib2 upower pciutils xorg-xprop xdg-user-dirs lm_sensors",
+        debian: "sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools \\\n  xwayland libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0 \\\n  libegl1 libgl1 libopengl0 libfontconfig1 libdbus-1-3 \\\n  libglib2.0-bin upower pciutils x11-utils xdg-user-dirs lm-sensors",
+        fedora: "sudo dnf install git python3 gcc vulkan-loader vulkan-tools \\\n  xorg-x11-server-Xwayland xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm libxkbcommon-x11 \\\n  libglvnd-egl libglvnd-glx libglvnd-opengl fontconfig \\\n  glib2 upower pciutils xprop xdg-user-dirs lm_sensors",
+        opensuse: "sudo zypper install git python3 gcc libvulkan1 vulkan-tools \\\n  xwayland libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libxkbcommon-x11-0 libglvnd fontconfig \\\n  glib2-tools upower pciutils xprop xdg-user-dirs sensors",
+        gentoo: "sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools \\\n  x11-base/xwayland x11-libs/xcb-util-cursor x11-libs/xcb-util-image x11-libs/xcb-util-keysyms x11-libs/xcb-util-renderutil x11-libs/xcb-util-wm \\\n  x11-libs/libxkbcommon media-libs/libglvnd media-libs/fontconfig \\\n  dev-libs/glib sys-power/upower sys-apps/pciutils x11-apps/xprop x11-misc/xdg-user-dirs sys-apps/lm-sensors"
       };
       const distroCodeEl = document.getElementById("distro-cmd");
       document.querySelectorAll(".distro-btn").forEach((btn) => {

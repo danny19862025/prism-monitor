@@ -145,7 +145,6 @@
 165 | Aus Quellcode bauen
 166 | Installationswege
 167 | Alle Versionen (v1.2.1)
-168 | <1>Voraussetzungen installieren</1>Python, git, gcc und Vulkan-Werkzeuge für Spiel-FPS
 173 | Linux-Distribution
 174 | Kopieren
 175 | <1>Klonen und Installer starten</1>Richtet Python ein, baut den Vulkan-Layer, aktiviert den Autostart und installiert das Widget für Plasma/GNOME
@@ -225,3 +224,9 @@
 259 | Kopiert
 260 | Befehl kopiert
 261 | Markieren und kopieren
+262 | <1>Abhängigkeiten installieren</1>Alles, was Prism Monitor verwendet. Bereits installierte Pakete werden übersprungen
+263 | <1>App und Fenster (erforderlich):</1> Python 3.12–3.14, git, XWayland sowie die X11-, OpenGL- und Schriftbibliotheken. PySide6 lädt das Installationsskript selbst herunter.
+264 | <1>Spiel-FPS:</1> gcc, der Vulkan-Loader, xprop und der Vulkan-Treiber deiner Grafikkarte, etwa <2>vulkan-radeon</2> unter Arch oder <3>mesa-vulkan-drivers</3> unter Debian, Ubuntu und Fedora.
+265 | <1>Akkus und Wachhalten:</1> UPower, GLib und xdg-user-dirs. Der Name der Grafikkarte kommt von pciutils.
+266 | <1>Mainboard-Lüfter:</1> ein Kernel-Treiber für den Lüfterchip des Mainboards. Die meisten Boards von ASUS und MSI nutzen <2>nct6775</2>. Neuere Gigabyte-Boards brauchen den separaten <3>it87-Treiber</3>.
+267 | Mehr braucht die App nicht. CPU-Temperatur, CPU-Leistung und Mainboard-Lüfter nutzen zusätzlich den kostenlosen <1>PawnIO-Treiber</1>, den du selbst installierst.
