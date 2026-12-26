@@ -27,7 +27,7 @@ PlasmoidItem {
     toolTipSubText: !live || !doc ? 'Prism Monitor is not running' : (doc.headline + ' ' + doc.number + doc.unit)
 
     // Menu commands go to the running Prism Monitor (monitor_main.py --do ACTION), which applies
-    // them like its own menu. A left click opens its Settings. Plasma's press-and-hold (or Edit
+    // them like its own menu. A double click opens its Settings. Plasma's press-and-hold (or Edit
     // Mode) still moves and resizes the widget.
     P5Support.DataSource {
         id: launcher
@@ -43,6 +43,8 @@ PlasmoidItem {
     function openSettings(tab) { run(tab ? 'settings:' + tab : 'settings') }
 
     readonly property var menuState: doc && doc.state ? doc.state : ({})
+    // Prism Monitor's own window (the same as on Windows) is showing: do not draw a second copy.
+    readonly property bool ownWindow: live && !!menuState.window
     function sectionOn(name) { return !!(menuState.sections && menuState.sections[name]) }
 
     Plasmoid.contextualActions: [
@@ -65,6 +67,8 @@ PlasmoidItem {
         PlasmaCore.Action { text: 'GPU temperature'; checkable: true; checked: root.menuState.hero === 'gpu'
             onTriggered: { checked = true; root.run('hero:gpu') } },
         PlasmaCore.Action { isSeparator: true },
+        PlasmaCore.Action { text: "Use Prism Monitor's own window"; checkable: true; checked: root.ownWindow
+            onTriggered: root.run('window:' + (checked ? 'on' : 'off')) },
         PlasmaCore.Action { text: 'Colours and fonts…'; icon.name: 'preferences-desktop-color'
             onTriggered: root.openSettings('Appearance') },
         PlasmaCore.Action { text: 'Keep awake…'; icon.name: 'system-suspend-inhibit'
@@ -130,8 +134,8 @@ PlasmoidItem {
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.openSettings('')
+            enabled: !root.ownWindow
+            onDoubleClicked: root.openSettings('')     // as in Prism Monitor's own window
         }
         Layout.preferredWidth: poster.implicitWidth
         Layout.preferredHeight: poster.implicitHeight
@@ -154,7 +158,7 @@ PlasmoidItem {
         // The Poster is laid out at its natural size and scaled to fit the widget, so resizing
         // the widget on the desktop resizes the lettering.
         Item {
-            visible: root.live
+            visible: root.live && !root.ownWindow
             width: poster.implicitWidth
             height: poster.implicitHeight
             scale: Math.min(full.width / Math.max(1, width), full.height / Math.max(1, height))

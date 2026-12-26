@@ -145,7 +145,6 @@
 165 | 从源代码构建
 166 | 安装方式
 167 | 所有版本 (v1.2.1)
-168 | <1>安装前置依赖</1>用于游戏 FPS 的 Python、git、gcc 和 Vulkan 工具
 173 | Linux 发行版
 174 | 复制
 175 | <1>克隆并运行安装脚本</1>创建 Python 环境，构建 Vulkan FPS 层，添加自启动，并安装 Plasma/GNOME 小组件
@@ -225,3 +224,9 @@
 259 | 已复制
 260 | 命令已复制到剪贴板
 261 | 选中并复制
+262 | <1>安装依赖</1>Prism Monitor 用到的全部软件包。已安装的会自动跳过
+263 | <1>应用和窗口（必需）：</1>Python 3.12–3.14、git、XWayland，以及 X11、OpenGL 和字体库。安装脚本会自动下载 PySide6。
+264 | <1>游戏 FPS：</1>gcc、Vulkan 加载器、xprop 和显卡的 Vulkan 驱动，例如 Arch 上的 <2>vulkan-radeon</2>，或 Debian、Ubuntu 和 Fedora 上的 <3>mesa-vulkan-drivers</3>。
+265 | <1>电池和保持唤醒：</1>UPower、GLib 和 xdg-user-dirs。显卡名称由 pciutils 提供。
+266 | <1>主板风扇：</1>需要主板风扇芯片的内核驱动。大多数华硕和微星主板使用 <2>nct6775</2>。较新的技嘉主板需要单独的 <3>it87 驱动</3>。
+267 | 运行应用无需安装其他软件。CPU 温度、CPU 功耗和主板风扇还需要免费的 <1>PawnIO 驱动</1>，请自行安装。

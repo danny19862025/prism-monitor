@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainte
 from PySide6.QtWidgets import QToolTip, QWidget
 
 from . import poster as P
+from .collector import GPU_FAN, LINUX
 from .model import BY_KEY, GROUPS, METRICS, format_value, is_fresh
 from .settings import resolve_theme
 from .weather import is_current
@@ -64,6 +65,19 @@ HINTS = {
                'that report their battery to Windows. Keyboards plugged in by cable, and devices on their own '
                'wireless dongle, usually do not report one.',
 }
+
+if LINUX:
+    HINTS.update({
+        'cpu_temp': 'No kernel driver reports a CPU temperature (k10temp, coretemp or zenpower).',
+        'cpu_power': 'The kernel does not let your account read CPU package power (RAPL energy_uj).',
+        'fans': 'No kernel driver reads this motherboard\'s fan chip. Most ASUS and MSI boards use nct6775; '
+                'Gigabyte boards use it87, and newer ones need its out-of-tree version. '
+                'Fans appear here as soon as a driver is loaded.',
+        'frametime': 'Frame time comes from the same Vulkan layer as FPS.',
+        'battery': 'No connected device reports a battery level to Linux (UPower). Shown automatically: controllers, '
+                   'a laptop battery, and Bluetooth keyboards, mice and headsets. Keyboards and mice plugged in by '
+                   'cable, and many 2.4 GHz dongles, do not report one.',
+    })
 
 BATTERY_SOURCES = {'usb': 'the controller (USB)', 'bluetooth': 'the controller (Bluetooth)',
                    'windows': 'Windows Bluetooth', 'xinput': 'XInput', 'system': 'Windows power status'}
@@ -198,7 +212,7 @@ class MonitorWidget(QWidget):
         chosen = self.settings['fans_visible']
         fans = sorted(self.snapshot.fans.items(), key=lambda kv: kv[1][0])
         if chosen is None:
-            return [(fid, label) for fid, (label, item) in fans if item.value > 0]
+            return [(fid, label) for fid, (label, item) in fans if item.value > 0 or fid == GPU_FAN]   # a stopped GPU fan is normal
         return [(fid, label) for fid, (label, item) in fans if fid in chosen]
 
     def visible_batteries(self):
@@ -460,6 +474,8 @@ class MonitorWidget(QWidget):
             text, _ = fresh('fan:' + fid)
             if text:
                 fans.append(P.Row(label.upper(), text.upper(), key='fan:' + fid))
+        if 'fans' in visible and info.get('board_fans') is False:   # Linux only: say why they are missing
+            fans.append(P.Row('MOTHERBOARD', 'NO DRIVER', key='fans'))
         if fans:
             c.groups.append(P.Group('FANS', fans))
         batteries = []
@@ -470,6 +486,9 @@ class MonitorWidget(QWidget):
                 color = None if item.extra else P.battery_color(percent)   # charging or full: no warning
                 batteries.append(P.Row(name.upper(), text.upper(), self.poster_tone(color),
                                        None if percent is None else percent / 100, key='bat:' + bid))
+        if LINUX and not batteries and 'battery' in visible and info.get('batteries_scanned') \
+                and not self.snapshot.batteries:
+            batteries.append(P.Row('DEVICES', 'NONE FOUND', key='battery'))
         if batteries:
             c.groups.append(P.Group('BATTERIES', batteries))
         if self.weather_shown():

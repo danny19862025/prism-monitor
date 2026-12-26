@@ -90,6 +90,8 @@ export default class PrismMonitorExtension extends Extension {
             this._place();
             return;
         }
+        if (doc.state?.window)
+            return;      // Prism Monitor's own window is showing: do not draw a second copy
         const ink = doc.text || '#ffffff';
         const accent = doc.accent || '#8fd8ff';
 

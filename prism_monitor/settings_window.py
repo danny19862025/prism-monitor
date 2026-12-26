@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
 
 from . import __version__
 from .awake import AFTER, MODES
+from .collector import GPU_FAN
 from .model import GROUPS, METRICS
 from .settings import resolve_theme
 from .ui_kit import AboutPage, SideTabs, add_glow
@@ -368,7 +369,7 @@ class SettingsWindow(QWidget):
             lambda: self.set('cpu_temp_sensor', self.cpu_sensor.currentData() or ''))
         cpu_row.addWidget(self.cpu_sensor, 1)
         layout.addLayout(cpu_row)
-        layout.addWidget(QLabel('Motherboard fans to show (read by the kernel\'s hwmon driver):' if LINUX
+        layout.addWidget(QLabel('Fans to show (motherboard fans need a kernel driver for the board\'s fan chip):' if LINUX
                                  else 'Motherboard fans to show (needs the sensor helper):'))
         self.fan_list = QListWidget()
         self.fan_list.setMaximumHeight(110)
@@ -898,7 +899,7 @@ class SettingsWindow(QWidget):
             entry = QListWidgetItem(f'{label} — {item.value:.0f} rpm')
             entry.setData(Qt.UserRole, fid)
             entry.setFlags(entry.flags() | Qt.ItemIsUserCheckable)
-            on = item.value > 0 if chosen is None else fid in chosen
+            on = item.value > 0 or fid == GPU_FAN if chosen is None else fid in chosen
             entry.setCheckState(Qt.Checked if on else Qt.Unchecked)
             self.fan_list.addItem(entry)
         self.fan_list.blockSignals(False)

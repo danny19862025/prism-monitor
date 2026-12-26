@@ -145,7 +145,6 @@
 165 | Compilar desde el código
 166 | Métodos de instalación
 167 | Todas las versiones (v1.2.1)
-168 | <1>Instala los requisitos</1>Python, git, gcc y herramientas Vulkan para los FPS
 173 | Distribución de Linux
 174 | Copiar
 175 | <1>Clona y ejecuta el instalador</1>Crea el entorno de Python, compila la capa Vulkan de FPS, añade el inicio automático e instala el widget de Plasma/GNOME
@@ -225,3 +224,9 @@
 259 | Copiado
 260 | Comando copiado al portapapeles
 261 | Selecciona y copia
+262 | <1>Instala las dependencias</1>Todo lo que usa Prism Monitor. Los paquetes que ya tienes se omiten
+263 | <1>Aplicación y ventana (obligatorio):</1> Python 3.12–3.14, git, XWayland y las bibliotecas de X11, OpenGL y fuentes. El instalador descarga PySide6 por sí mismo.
+264 | <1>FPS en juegos:</1> gcc, el cargador de Vulkan, xprop y el controlador Vulkan de tu tarjeta gráfica, como <2>vulkan-radeon</2> en Arch o <3>mesa-vulkan-drivers</3> en Debian, Ubuntu y Fedora.
+265 | <1>Baterías y mantener activo:</1> UPower, GLib y xdg-user-dirs. El nombre de la tarjeta gráfica lo da pciutils.
+266 | <1>Ventiladores de la placa base:</1> un controlador del kernel para el chip de ventiladores. La mayoría de las placas ASUS y MSI usan <2>nct6775</2>. Las Gigabyte más recientes necesitan el <3>controlador it87</3> aparte.
+267 | La aplicación no necesita nada más. La temperatura y el consumo de la CPU y los ventiladores de la placa base también usan el <1>controlador PawnIO</1>, gratuito, que instalas tú.

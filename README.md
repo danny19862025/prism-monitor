@@ -54,6 +54,8 @@ To install the full version:
 3. Start **Prism Monitor** from the Start menu. The widget appears at the top right of your main screen, and a tray icon (four bars) appears in the notification area.
 4. **CPU temperature, CPU power and motherboard fans** need a small sensor helper. Keep **Set up CPU sensors** ticked in the installer, or click the tray notification on first start. Windows asks for administrator approval once. After that the helper starts automatically, with no prompt.
 
+The installer and ZIP include everything the app needs, so there is nothing else to install. The one exception is the free [PawnIO](https://pawnio.eu/) driver, which the sensor helper uses to read CPU temperature, CPU power and motherboard fans. Prism Monitor never installs drivers, so install it yourself if those readings are missing.
+
 Prefer no installer? Download **`PrismMonitor-windows.zip`** from the same release, extract it and run `PrismMonitor\PrismMonitor.exe`. Keep the folder together.
 
 - **Updating:** run the new installer over the old one. Your settings are kept. **Settings → About → Check for updates** tells you when a new version is out.
@@ -63,22 +65,48 @@ Prefer no installer? Download **`PrismMonitor-windows.zip`** from the same relea
 
 Tested on Arch Linux with KDE Plasma 6 (Wayland). No administrator rights are needed: all sensors come from the kernel.
 
-**1. Install prerequisites** (Python and git; a C compiler and Vulkan tools for game FPS). Pick your distribution:
+**1. Install the dependencies.** Each command lists everything Prism Monitor uses. Packages you already have are skipped, and most desktops have many of them.
 
 ```sh
 # Arch, Manjaro, EndeavourOS, CachyOS
-sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools
+sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools \
+  xorg-xwayland xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm libxkbcommon-x11 libglvnd fontconfig \
+  glib2 upower pciutils xorg-xprop xdg-user-dirs lm_sensors
 # Debian, Ubuntu, Linux Mint, Pop!_OS
-sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools
+sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools \
+  xwayland libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0 \
+  libegl1 libgl1 libopengl0 libfontconfig1 libdbus-1-3 \
+  libglib2.0-bin upower pciutils x11-utils xdg-user-dirs lm-sensors
 # Fedora, Nobara
-sudo dnf install git python3 gcc vulkan-loader vulkan-tools
-# openSUSE
-sudo zypper install git python3 gcc libvulkan1 vulkan-tools
+sudo dnf install git python3 gcc vulkan-loader vulkan-tools \
+  xorg-x11-server-Xwayland xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm libxkbcommon-x11 \
+  libglvnd-egl libglvnd-glx libglvnd-opengl fontconfig \
+  glib2 upower pciutils xprop xdg-user-dirs lm_sensors
+# openSUSE Tumbleweed
+sudo zypper install git python3 gcc libvulkan1 vulkan-tools \
+  xwayland libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libxkbcommon-x11-0 libglvnd fontconfig \
+  glib2-tools upower pciutils xprop xdg-user-dirs sensors
 # Gentoo (Python and gcc are already in the base system)
-sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm
+sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools \
+  x11-base/xwayland x11-libs/xcb-util-cursor x11-libs/xcb-util-image x11-libs/xcb-util-keysyms x11-libs/xcb-util-renderutil x11-libs/xcb-util-wm \
+  x11-libs/libxkbcommon media-libs/libglvnd media-libs/fontconfig \
+  dev-libs/glib sys-power/upower sys-apps/pciutils x11-apps/xprop x11-misc/xdg-user-dirs sys-apps/lm-sensors
 ```
 
-Game FPS also needs your GPU's Vulkan driver. On Arch, add `vulkan-radeon` (AMD), `vulkan-intel` (Intel) or `nvidia-utils` (NVIDIA); on Debian, Ubuntu and Fedora, AMD and Intel use `mesa-vulkan-drivers`; on Gentoo, they need `media-libs/mesa` built with the `vulkan` USE flag. Full per-GPU commands are in the [guide](docs/GUIDE.md#installing-what-fps-needs).
+| Used for | What it needs |
+| --- | --- |
+| **Running the app** (required) | Python 3.12–3.14 with `venv`, `git`, and [PySide6](https://pypi.org/project/PySide6/) 6.10.1, which `Install-Linux.sh` downloads into the project folder |
+| **The widget window** (required) | XWayland (on Wayland), the X11 `xcb` libraries, `libxkbcommon-x11`, OpenGL/EGL (`libglvnd`), Fontconfig and D-Bus |
+| **Game FPS** | `gcc`, the Vulkan loader and your graphics card's Vulkan driver (below). `vulkan-tools` checks that Vulkan works. `xprop` finds the focused game |
+| **Batteries** | `upower`, plus BlueZ for Bluetooth devices |
+| **Graphics card name** | `lspci` (`pciutils`) |
+| **Keep awake** | `gdbus` (GLib) and `xdg-user-dirs`. Sleep, lock and shut down when finished also use `systemctl` and `loginctl` |
+| **Motherboard fans** | A kernel driver for the board's fan chip (below). `lm_sensors` is only for checking it with `sensors` |
+| **Desktop widget** (optional) | KDE Plasma 6 (`kpackagetool6`) or GNOME Shell 45–49 |
+
+**Vulkan driver for game FPS:** on Arch, add `vulkan-radeon` (AMD), `vulkan-intel` (Intel) or `nvidia-utils` (NVIDIA); on Debian, Ubuntu and Fedora, AMD and Intel use `mesa-vulkan-drivers`; on openSUSE, `libvulkan_radeon` or `libvulkan_intel`; on Gentoo, `media-libs/mesa` built with the `vulkan` USE flag. Full per-GPU commands are in the [guide](docs/GUIDE.md#installing-what-fps-needs).
+
+**Motherboard fan driver:** most ASUS and MSI boards use the kernel's `nct6775`. Newer Gigabyte boards need the separate [`it87`](https://github.com/frankcrawford/it87) driver; see [Motherboard fans on Gigabyte boards](docs/GUIDE.md#motherboard-fans-on-gigabyte-boards). Everything else works without it.
 
 **2. Clone and run the installer:**
 
@@ -141,6 +169,8 @@ Build-Windows.cmd         :: test, then build dist\PrismMonitor-windows.zip
 ```
 
 The installer `dist\PrismMonitor-Setup-<version>.exe` is built too when [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (`winget install JRSoftware.InnoSetup`).
+
+Python packages are pinned in `requirements.txt` (PySide6 6.10.1) and `requirements-build.txt` (PyInstaller 6.17.0). The build scripts download PresentMon 2.6.0 and LibreHardwareMonitorLib 0.9.6.
 
 **Tests** (any platform):
 

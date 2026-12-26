@@ -15,6 +15,17 @@ from .linux_sources import LINUX, LinuxGpuSource, LinuxSystemSource
 from .sources import AdlGpuSource, SystemSource
 
 
+GPU_FAN = 'amdgpu/gpu_fan'     # fan id of the graphics card's fan (Linux)
+
+
+def add_linux_fans(snap, board_fans):
+    """Fans on Linux: the graphics card's, plus the motherboard's when a kernel driver reads them."""
+    snap.info['board_fans'] = bool(board_fans)
+    if 'gpu_fan' in snap.readings:
+        snap.fans[GPU_FAN] = ('GPU fan', snap.readings['gpu_fan'])
+    snap.fans.update(board_fans)
+
+
 class Collector(QObject):
     snapshot = Signal(object)
 
@@ -86,7 +97,7 @@ class Collector(QObject):
                         snap.readings[key] = item
                 snap.fans = fans
                 if LINUX and system is not None:
-                    snap.fans.update(system.fans())
+                    add_linux_fans(snap, system.fans())
                     self._linux_cpu_temp(snap, system.info)
                 for key, value in host_info.items():
                     snap.info.setdefault(key, value)

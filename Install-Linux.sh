@@ -40,6 +40,7 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q
 # and reads the sensors; the widget draws what it publishes (prism_monitor/publish.py).
 FONTS="$PRISM_ROOT/prism_monitor/fonts"
 NATIVE=''
+HIDE=''     # hide the own window only when a desktop widget is first installed, not on every update
 if command -v kpackagetool6 >/dev/null 2>&1; then
     echo 'Installing the KDE Plasma widget...'
     STAGE=$(mktemp -d)
@@ -55,6 +56,7 @@ open(sys.argv[1], "w").write("// Written by Install-Linux.sh\n.pragma library\nv
         kpackagetool6 -t Plasma/Applet -u "$STAGE/org.prismlight.monitor" >/dev/null
     else
         kpackagetool6 -t Plasma/Applet -i "$STAGE/org.prismlight.monitor" >/dev/null
+        HIDE=1
     fi
     rm -rf "$STAGE"
     NATIVE='plasma'
@@ -63,6 +65,7 @@ if command -v gnome-extensions >/dev/null 2>&1; then
     echo 'Installing the GNOME Shell extension...'
     UUID='prism-monitor@prism-light'
     EXT="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
+    [ -d "$EXT" ] || HIDE=1
     rm -rf "$EXT" && mkdir -p "$EXT"
     cp "$PRISM_ROOT/widgets/gnome/$UUID"/* "$EXT/"
     USER_FONTS="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/prism-monitor"   # GNOME uses installed fonts
@@ -76,7 +79,7 @@ fi
 # the monitor; if it is already running, the running copy switches the setting on instead.
 # With a desktop widget installed, Prism Monitor's own window is hidden (tray only).
 echo 'Enabling start at sign-in and starting Prism Monitor...'
-nohup "$PY" "$PRISM_ROOT/monitor_main.py" --launch-at-login ${NATIVE:+--native-widget} >/dev/null 2>&1 &
+nohup "$PY" "$PRISM_ROOT/monitor_main.py" --launch-at-login ${HIDE:+--native-widget} >/dev/null 2>&1 &
 sleep 2
 AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/prism-monitor.desktop"
 if [ -f "$AUTOSTART" ]; then
@@ -89,7 +92,9 @@ if [ -f "$AUTOSTART" ]; then
             echo 'Sign out and back in once; the widget then appears at the top right of the desktop.'
             echo 'If it does not, run: gnome-extensions enable prism-monitor@prism-light';;
     esac
-    [ -n "$NATIVE" ] && echo "Prism Monitor's own window is hidden; Show widget in its tray menu brings it back."
+    [ -n "$HIDE" ] && echo "Prism Monitor's own window is hidden; Show widget in its tray menu brings it back."
+    [ -n "$NATIVE" ] && [ -z "$HIDE" ] && echo 'Desktop widget updated; sign out and back in to load it.'
+    :
 else
     echo 'Installed, but the sign-in entry was not created yet. Use "Start when I sign in" in the tray menu.'
     exit 1
