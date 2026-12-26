@@ -91,7 +91,7 @@ python3 -m venv .venv
 
 **Window placement.** Wayland lets no app place its own window, keep it above or below other windows, or pass clicks through to the desktop. On a Wayland session with XWayland, Prism Monitor therefore runs its widget through XWayland (`QT_QPA_PLATFORM=xcb`), where KDE and GNOME honour all of these. Set `QT_QPA_PLATFORM` yourself to override.
 
-**Motherboard fans** appear when the kernel has a driver for the board's Super I/O chip (`nct6775` for most ASUS/MSI boards; Gigabyte boards usually need the out-of-tree `it87` driver). `sensors` from lm_sensors shows whether fan inputs exist.
+**Motherboard fans** appear when the kernel has a driver for the board's Super I/O chip (`nct6775` for most ASUS/MSI boards; Gigabyte boards usually need the out-of-tree `it87` driver). `sensors` from lm_sensors shows whether fan inputs exist. Without a driver the Fans section shows the GPU fan and *Motherboard: no driver*. If no connected device reports a battery level, Batteries shows *None found*.
 
 **Game FPS.** While FPS or frame time is shown, Prism Monitor copies the built layer to `~/.local/share/prism-monitor/` and registers it in `~/.local/share/vulkan/implicit_layer.d/prism_monitor_fps.json`; hiding both removes it again. The layer counts Vulkan presents, which includes Windows games running on Proton (DXVK/VKD3D-Proton), and sends one datagram per present to an abstract Unix socket checked against your user id. It never draws, changes or delays frames, and does nothing while Prism Monitor is not running. Games started before the layer was installed are counted from their next launch. Native OpenGL games and Flatpak apps are not measured. To leave one game out, add `DISABLE_PRISM_FPS=1` to its launch options. **Automatic** follows the focused game when it is an X11/XWayland window (most Proton games), otherwise the busiest presenting game.
 
@@ -99,14 +99,14 @@ python3 -m venv .venv
 
 On Linux the readings can be shown by the desktop's own widget system instead of Prism Monitor's window. Prism Monitor keeps running in the tray, reads the sensors (including game FPS) and writes what the Poster shows to `$XDG_RUNTIME_DIR/prism-monitor/widget.json` once per update. Only you can read that file, and it is removed when the monitor quits. The widget draws that file in the same Poster look, colours and rows: CPU/GPU, memory, swap, fans and batteries, with FPS taking the big number while you play.
 
-`./Install-Linux.sh` installs the widget for the desktops it finds. It then hides Prism Monitor's own window, leaving the tray icon. **Show widget** in the tray menu brings the window back.
+`./Install-Linux.sh` installs the widget for the desktops it finds. It then hides Prism Monitor's own window, leaving the tray icon. **Show widget** in the tray menu brings the window back. While Prism Monitor's own window is shown the desktop widget draws nothing, so the readings never appear twice; **Hide widget** switches back to the desktop widget.
 
 **KDE Plasma 6**
 
 1. Run `./Install-Linux.sh`. It installs the Plasma widget `org.prismlight.monitor` with `kpackagetool6`.
 2. Right-click the desktop, choose **Add or Manage Widgets**, search for **Prism Monitor** and drag it onto the desktop. Drag its edges to resize it; the lettering scales with it.
 3. It also fits in a panel, where it shows the big number (CPU temperature, or FPS while gaming).
-4. Right-click it for its menu: **Show** FPS, CPU / GPU / memory, disk activity, fans, batteries and weather; **Big number** (CPU or GPU temperature); **Colours and fonts…**, **Keep awake…** and **Weather settings…** (open those Settings tabs); **Turn off keep awake** (while it is on); **Start when I sign in**; and **Prism Monitor Settings…**. A left click opens Settings; a click on the KEEP AWAKE or WEATHER rows opens that tab. The widget shows the same Disk, Weather and Keep awake sections as the Poster look, and so does the GNOME extension. Size and position belong to Plasma: press and hold the widget, or use **Enter Edit Mode**. The menu runs `monitor_main.py --do ACTION`, which hands the command to the running monitor.
+4. Right-click it for its menu: **Show** FPS, CPU / GPU / memory, disk activity, fans, batteries and weather; **Big number** (CPU or GPU temperature); **Colours and fonts…**, **Keep awake…** and **Weather settings…** (open those Settings tabs); **Turn off keep awake** (while it is on); **Start when I sign in**; and **Prism Monitor Settings…**. **Use Prism Monitor's own window** switches to the app's window, which looks and works as on Windows. A double click opens Settings; a click on the KEEP AWAKE or WEATHER rows opens that tab. The widget shows the same Disk, Weather and Keep awake sections as the Poster look, and so does the GNOME extension. Size and position belong to Plasma: press and hold the widget, or use **Enter Edit Mode**. The menu runs `monitor_main.py --do ACTION`, which hands the command to the running monitor.
 
 **GNOME Shell 45–49**
 

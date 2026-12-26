@@ -294,6 +294,9 @@ class PrismMonitor:
             self.set_and_apply('launch_at_login', parts[1] == 'on')
         elif parts[0] == 'weather' and len(parts) == 2 and parts[1] in ('on', 'off'):
             self.toggle_weather(parts[1] == 'on')
+        elif parts[0] == 'window' and len(parts) == 2 and parts[1] in ('on', 'off'):
+            if self.widget.isVisible() != (parts[1] == 'on'):
+                self.toggle_widget()
         elif action == 'awake:off':
             self.awake.stop()
         elif parts[0] == 'settings' and len(parts) <= 2 and (len(parts) == 1 or parts[1] in self.REMOTE_TABS):
@@ -308,7 +311,8 @@ class PrismMonitor:
         visible = set(self.settings['visible'])
         return {'sections': {s: bool(visible & set(keys)) for s, keys in SECTIONS.items()},
                 'hero': self.settings['poster_hero'], 'launch_at_login': self.settings['launch_at_login'],
-                'weather': self.settings['weather_enabled'], 'awake': self.awake.session is not None}
+                'weather': self.settings['weather_enabled'], 'awake': self.awake.session is not None,
+                'window': self.widget.isVisible()}   # shown: the desktop widget steps aside, so only one draws
 
     def check_action(self, text, key):
         action = QAction(text, self.menu, checkable=True)

@@ -179,12 +179,13 @@ class LinuxPlatformTests(unittest.TestCase):
                         break
                     time.sleep(0.05)
                 for action in ('section:fans:on', 'hero:gpu', 'section:disk:on', 'weather:on', 'awake:off',
-                               'section:battery:off'):
+                               'section:battery:off', 'window:off'):
                     subprocess.run([sys.executable, '-c', code, '--do', action, '--config', str(config)],
                                    cwd=root, env=env, check=True, timeout=30, capture_output=True)
                 for _ in range(60):     # the running monitor applies and publishes the change
                     state = json.loads(widget.read_text()).get('state', {})
-                    if state.get('hero') == 'gpu' and not state['sections']['battery']:
+                    if state.get('hero') == 'gpu' and not state['sections']['battery'] \
+                            and not state['window']:
                         break
                     time.sleep(0.1)
                 self.assertEqual(state['hero'], 'gpu')
@@ -193,6 +194,7 @@ class LinuxPlatformTests(unittest.TestCase):
                 self.assertTrue(state['sections']['disk'])
                 self.assertTrue(state['weather'])
                 self.assertFalse(state['awake'])
+                self.assertFalse(state['window'])   # the desktop widget draws while the own window is hidden
             finally:
                 first.terminate()
                 first.wait(10)
@@ -220,6 +222,41 @@ class LinuxPlatformTests(unittest.TestCase):
             self.assertEqual(target.parent.stat().st_mode & 0o777, 0o700)
             out.clear()
             self.assertFalse(target.exists())
+
+    @unittest.skipUnless(LINUX, 'Linux sensor rows')
+    def test_missing_sensors_are_explained(self):
+        """A section that is switched on says why it is empty; the GPU fan shows even when stopped."""
+        import time
+        from PySide6.QtWidgets import QApplication
+        from prism_monitor.collector import GPU_FAN, add_linux_fans
+        from prism_monitor.model import Reading, Snapshot
+        from prism_monitor.settings import Settings
+        from prism_monitor.widget import MonitorWidget
+        self.app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as d:
+            settings = Settings(Path(d) / 's.json')
+            settings['visible'] = settings['visible'] + ['fans', 'battery']
+            w = MonitorWidget(settings)
+            now = time.monotonic()
+            snap = Snapshot(readings={'gpu_fan': Reading(0, now, 'linux')}, info={'batteries_scanned': True})
+            add_linux_fans(snap, {})
+            w.update_snapshot(snap)
+            groups = {g.caption: [(r.label, r.value, r.key) for r in g.rows] for g in w.poster.groups}
+            self.assertEqual(groups['FANS'], [('GPU FAN', '0 RPM', 'fan:' + GPU_FAN),
+                                              ('MOTHERBOARD', 'NO DRIVER', 'fans')])
+            self.assertEqual(groups['BATTERIES'], [('DEVICES', 'NONE FOUND', 'battery')])
+            self.assertIn('it87', w.hint('fans', None, False))
+            self.assertNotIn('PawnIO', w.hint('fans', None, False))
+            # with a board driver the note goes away
+            snap = Snapshot(info={'batteries_scanned': True})
+            add_linux_fans(snap, {'it8696/fan1_input': ('Fan 1', Reading(900, now, 'linux'))})
+            w.update_snapshot(snap)
+            groups = {g.caption: [r.label for r in g.rows] for g in w.poster.groups}
+            self.assertEqual(groups['FANS'], ['FAN 1'])
+            settings['visible'] = [k for k in settings['visible'] if k not in ('fans', 'battery')]
+            w.update_snapshot(snap)
+            self.assertFalse({'FANS', 'BATTERIES'} & {g.caption for g in w.poster.groups})
+            w.deleteLater()
 
     def test_process_names(self):
         from prism_monitor import linuxapi
