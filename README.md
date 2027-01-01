@@ -65,16 +65,33 @@ Tested on Arch Linux with KDE Plasma 6 (Wayland). No administrator rights are ne
 
 **1. Install prerequisites** (Python and git; a C compiler and Vulkan tools for game FPS). Pick your distribution:
 
+<img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> **Arch, Manjaro, EndeavourOS, CachyOS**
+
 ```sh
-# Arch, Manjaro, EndeavourOS, CachyOS
 sudo pacman -S --needed git python gcc vulkan-icd-loader vulkan-tools
-# Debian, Ubuntu, Linux Mint, Pop!_OS
+```
+
+<img src="https://cdn.simpleicons.org/debian/D70A53" width="16" height="16" alt="" valign="middle" /> **Debian, Ubuntu, Linux Mint, Pop!_OS**
+
+```sh
 sudo apt install git python3 python3-venv gcc libvulkan1 vulkan-tools
-# Fedora, Nobara
+```
+
+<img src="https://cdn.simpleicons.org/fedora/51A2DA" width="16" height="16" alt="" valign="middle" /> **Fedora, Nobara**
+
+```sh
 sudo dnf install git python3 gcc vulkan-loader vulkan-tools
-# openSUSE
+```
+
+<img src="https://cdn.simpleicons.org/opensuse/73BA25" width="16" height="16" alt="" valign="middle" /> **openSUSE**
+
+```sh
 sudo zypper install git python3 gcc libvulkan1 vulkan-tools
-# Gentoo (Python and gcc are already in the base system)
+```
+
+<img src="https://cdn.simpleicons.org/gentoo/9F92E8" width="16" height="16" alt="" valign="middle" /> **Gentoo** *(Python and gcc are already in the base system)*
+
+```sh
 sudo emerge --ask --noreplace dev-vcs/git media-libs/vulkan-loader dev-util/vulkan-tools x11-libs/xcb-util-cursor x11-libs/xcb-util-keysyms x11-libs/xcb-util-wm
 ```
 
